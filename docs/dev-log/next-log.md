@@ -2,6 +2,23 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-07: tenth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** ae27c60. The pre-commit script was green on it (897 passed, 1 skipped; ruff
+  clean; alembic round trip clean with one head, a02471448340; 26 views applied twice). CI was green on
+  its last three pushes.
+- **Review-load brake:** 32 commits were not in main at the start, so Tier 1 checks only. No defect
+  found, so no code changed.
+- **Commits:** the one that carries this entry (log only).
+- **pytest:** 897 passed, 1 skipped before and after.
+
+### Next run
+
+Commits not in main after this run: 33. Nothing changes until the owner merges; the scheduled task
+should be paused until then.
+
 ## 2026-12-01: ninth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
