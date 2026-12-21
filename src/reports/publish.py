@@ -147,15 +147,17 @@ def read_narrative(slug: str, docs_dir: Path = DOCS_REPORTS) -> Narrative:
     cleaned: dict[str, str] = {}
     for section in expected:
         body = "\n".join(sections[section])
-        if PLACEHOLDER_MARK in body:
-            raise PublishRefused(
-                f"{path}: section {section!r} still contains the placeholder mark "
-                f"{PLACEHOLDER_MARK!r}"
-            )
+        # Comments go first: the init comment names the "[TO WRITE: ...]" block
+        # in the render, and the owner may leave it in place.
         text = _COMMENT.sub("", body).strip()
         if not text:
             what = "holds only the init comment" if INIT_COMMENT_TAG in body else "is empty"
             raise PublishRefused(f"{path}: section {section!r} {what}")
+        if PLACEHOLDER_MARK in text:
+            raise PublishRefused(
+                f"{path}: section {section!r} still contains the placeholder mark "
+                f"{PLACEHOLDER_MARK!r}"
+            )
         cleaned[section] = text
     return Narrative(cleaned, line_of, lines)
 
@@ -278,6 +280,8 @@ def publish(
             "'test'): synthetic numbers are never published as findings"
         )
     narrative = read_narrative(slug, docs_dir)
+    if readme is not None:
+        _block_span(readme, readme.read_text(encoding="utf-8"))  # refuse before writing
 
     frames = {view: reader.read(view) for view in module.VIEWS}
     data = module.compute(frames)
@@ -375,16 +379,22 @@ def _relpath(target: Path, start: Path) -> str:
     return os.path.relpath(target.resolve(), start.resolve())
 
 
-def update_index(readme: Path = README, docs_dir: Path = DOCS_REPORTS) -> bool:
-    """Rewrite the README block. Returns whether the file changed."""
-    text = readme.read_text(encoding="utf-8")
+def _block_span(readme: Path, text: str) -> tuple[int, int]:
+    """Where the README block starts and ends in `text`, markers included."""
     start, end = text.find(README_START), text.find(README_END)
     if start < 0 or end < start:
         raise PublishRefused(
             f"{readme} has no published-reports block ({README_START} ... {README_END})"
         )
+    return start, end + len(README_END)
+
+
+def update_index(readme: Path = README, docs_dir: Path = DOCS_REPORTS) -> bool:
+    """Rewrite the README block. Returns whether the file changed."""
+    text = readme.read_text(encoding="utf-8")
+    start, end = _block_span(readme, text)
     block = index_block(published_reports(docs_dir), docs_dir, readme)
-    new = text[:start] + block + text[end + len(README_END) :]
+    new = text[:start] + block + text[end:]
     if new == text:
         return False
     readme.write_text(new, encoding="utf-8")

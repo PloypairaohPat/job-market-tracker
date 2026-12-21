@@ -2,6 +2,33 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-21: thirty-second Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** 648d2a0. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 54 commits were not in main at the start, so Tier 1 only.
+- **Finished: N11, a bug in Phase 1's publish path (B1, B2).** The comments `--init-narrative` writes
+  mention the `[TO WRITE: ...]` block in the render. `read_narrative` looked for that mark before it
+  dropped comments, so a narrative written below them, as docs/reports.md describes, was refused for
+  all four reports. The mark is now looked for in the text without comments.
+- **Why it was missed:** the publish tests, the end-to-end one included, replaced the template with
+  a file that had no comments. The earlier runs' statements that there was no defect, and that
+  acceptance criterion 2 passed, were wrong on this point. The end-to-end test now fills in the real
+  template and keeps its comments.
+- **Also fixed:** `--publish` with a README that lacks its markers wrote the report and then refused;
+  it now refuses first. `--index` in the same case gave a traceback; it now prints the reason.
+- **Test expectation changed:** `test_a_fresh_template_cannot_be_published` expected "placeholder
+  mark" and now expects "holds only the init comment", the more accurate reason. It is still refused.
+- **Reviewed, nothing found:** the cleaning, visa and skills passes, the snapshot views, the search
+  sort option, doctor check 11 and the shortlist (read, not re-tested by mutation).
+- **Commits:** the N11 commit, which carries this entry.
+- **pytest:** 897 passed, 1 skipped before; 903 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 55. The brake holds until the owner merges. N7, N8 and N9 stay open.
+
 ## 2026-12-21: thirty-first Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

@@ -97,7 +97,7 @@ uv run python -m src.reports employers-and-sponsorship --publish
 It writes `docs\reports\employers-and-sponsorship\report.md` and its PNGs (tracked by git, unlike `reports\`), keeps the provenance stamp at the top, leaves out the "numbers from this run" lists, and refreshes the published-reports block in `README.md`. It refuses, naming the reason, when:
 
 - the database name contains `demo` or `test`: synthetic numbers are never published as findings
-- `narrative.md` is missing, a section is missing or empty (or holds only the init comment), or the text still contains `TO WRITE`
+- `narrative.md` is missing, a section is missing or empty (or holds only the init comment), or your text (outside the comments) still contains `TO WRITE`
 - any guardrail fails, as in a normal render. For Report 3 that includes the narrative: a paragraph about sponsorship (LCA, H-1B, visa, filing, sponsor) may not name an employer from the top-employers tables, and the sponsorship wording rules apply to your text too. For Report 4 the salary wording rule does.
 
 It warns, without refusing, about every percentage or dollar figure in the narrative that this run's render doesn't contain, with its line number in `narrative.md`. That usually means the narrative quotes an older run: check each one. It also warns when `sql\views\` or `src\reports\` has uncommitted changes, because the provenance commit then doesn't describe the code that rendered the report.

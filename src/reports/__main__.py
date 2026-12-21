@@ -58,7 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.index:
-        changed = pub.update_index()
+        try:
+            changed = pub.update_index()
+        except pub.PublishRefused as exc:
+            print(f"README not updated: {exc}", file=sys.stderr)
+            return 1
         print(f"README published-reports block {'updated' if changed else 'already current'}")
         return 0
 

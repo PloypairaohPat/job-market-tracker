@@ -47,6 +47,21 @@ def readme(tmp_path: Path) -> Path:
     return path
 
 
+def write_under_the_comments(path: Path, sections: dict[str, str]) -> None:
+    """Fill in an --init-narrative template the way docs/reports.md says to:
+    text goes below each section's comment, and the comments stay."""
+    lines = []
+    current = None
+    for line in path.read_text().splitlines():
+        lines.append(line)
+        if line.startswith("## "):
+            current = line[3:]
+        elif current and line.endswith("-->"):
+            lines += ["", sections[current]]
+            current = None
+    path.write_text("\n".join(lines) + "\n")
+
+
 def write_narrative(docs: Path, slug: str, sections: dict[str, str]) -> Path:
     path = pub.narrative_path(slug, docs)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -97,8 +112,19 @@ def test_init_creates_headings_and_comments_and_never_overwrites(tmp_path):
 
 def test_a_fresh_template_cannot_be_published(tmp_path):
     pub.init_narrative(disclosure.SLUG, tmp_path)
-    with pytest.raises(pub.PublishRefused, match="placeholder mark"):
+    with pytest.raises(pub.PublishRefused, match="holds only the init comment"):
         pub.publish(disclosure.SLUG, disc_reader(), tmp_path, readme(tmp_path))
+
+
+@pytest.mark.parametrize("slug", sorted(REPORTS))
+def test_a_template_written_under_its_comments_is_accepted(tmp_path, slug):
+    # the init comments name the "[TO WRITE: ...]" block in the render; that
+    # mention must not count as an unfinished section
+    path, _ = pub.init_narrative(slug, tmp_path)
+    written = {s: f"Invented {s.lower()} text." for s in REPORTS[slug].SECTIONS}
+    write_under_the_comments(path, written)
+    assert PLACEHOLDER_MARK in path.read_text()  # the comments are still there
+    assert pub.read_narrative(slug, tmp_path).sections == written
 
 
 def test_init_on_the_cli_never_touches_the_real_docs(tmp_path, monkeypatch):
@@ -360,6 +386,27 @@ def test_readme_without_markers_is_refused(tmp_path):
         pub.update_index(path, tmp_path)
 
 
+def test_publish_writes_nothing_when_the_readme_has_no_markers(tmp_path):
+    docs = tmp_path / "docs" / "reports"
+    write_narrative(docs, disclosure.SLUG, GOOD)
+    path = tmp_path / "README.md"
+    path.write_text("# no block\n")
+    with pytest.raises(pub.PublishRefused, match="no published-reports block"):
+        pub.publish(disclosure.SLUG, disc_reader(), docs, path)
+    assert [p.name for p in (docs / disclosure.SLUG).iterdir()] == ["narrative.md"]
+
+
+def test_index_on_the_cli_reports_missing_markers_without_a_traceback(monkeypatch, capsys):
+    from src.reports.__main__ import main
+
+    def refuse():
+        raise pub.PublishRefused("README.md has no published-reports block")
+
+    monkeypatch.setattr(pub, "update_index", refuse)
+    assert main(["--index"]) == 1
+    assert "no published-reports block" in capsys.readouterr().err
+
+
 def test_publish_refreshes_the_readme_copy(tmp_path):
     docs = tmp_path / "docs" / "reports"
     write_narrative(docs, disclosure.SLUG, GOOD)
@@ -397,11 +444,12 @@ def test_init_and_publish_on_the_demo_seed(tmp_path, monkeypatch):
             narrative, created = pub.init_narrative(slug, docs)
             assert created
             sections = {s: f"Invented {s.lower()} text for a test." for s in REPORTS[slug].SECTIONS}
-            write_narrative(docs, slug, sections)
+            write_under_the_comments(narrative, sections)
             result = pub.publish(slug, ViewReader(engine), docs, path, allow_demo=True)
             md = result.path.read_text()
             assert f"> **{DEMO_BANNER}**" in md and "| Database | `jobmarket_test` |" in md
-            assert PLACEHOLDER_MARK not in md
+            assert PLACEHOLDER_MARK not in md and pub.INIT_COMMENT_TAG not in md
+            assert all(text in md for text in sections.values())
         assert block(path).count("| [") == len(REPORTS)
 
         # the CLI refuses the same database without the override (before reading
