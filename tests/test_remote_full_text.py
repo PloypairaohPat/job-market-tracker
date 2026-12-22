@@ -45,6 +45,51 @@ def test_federal_telework_boilerplate_is_not_remote(text):
     assert detect_remote("Program Analyst", None, text) is False
 
 
+# --- a posting that rules remote work out says "remote work" too -------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This position is not eligible for remote work.",
+        "This position is ineligible for remote work.",
+        "Remote work is not authorized for this position.",
+        "Remote work is not available.",
+        "Remote work will not be offered.",
+        "Remote work isn't permitted.",
+        "Remote work cannot be approved.",
+        "Remote work can't be offered.",
+        "Remote work isn\u2019t permitted.",
+        "Telework eligible. Remote work: No",
+        "Remote work: Not authorized",
+        "This position is not a fully remote position.",
+        "This is not considered a remote position.",
+        "This position does not offer remote work.",
+        "We do not offer fully remote or work-from-home arrangements.",
+        "This position is not authorized for full-time telecommuting.",
+        "Telecommuting is not available.",
+        "Work from home is not an option.",
+    ],
+)
+def test_a_denial_of_remote_work_is_not_remote(text):
+    assert detect_remote("Program Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is a fully remote position. Not eligible for sponsorship.",
+        "If you do not live near an office, remote work is available.",
+        "Work from home: no experience needed.",
+        "Remote work is not limited to one state.",
+        # a denial cancels its own phrase, not an offer made elsewhere
+        "This is a fully remote position. Remote work is not permitted from abroad.",
+    ],
+)
+def test_an_offer_near_a_negative_word_is_still_remote(text):
+    assert detect_remote("Data Analyst", None, text) is True
+
+
 def test_plain_telecommuting_still_counts_as_remote():
     # unchanged rule: telecommuting without a situational qualifier is a
     # positive signal

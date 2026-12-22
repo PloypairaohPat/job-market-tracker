@@ -2,6 +2,37 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-seventh Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** f5d8965. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 59 commits were not in main at the start, so Tier 1 only.
+- **Finished: N20, postings that rule remote work out were flagged remote.** "Not eligible for remote
+  work", "Remote work: No" and similar contain the phrase "remote work", and only a few fixed denials
+  were recognised. The patterns are older than Phase 1, but A3 made them read the full federal text,
+  where this wording belongs. The shortlist keeps remote postings whatever their city, so such a posting
+  could be listed for the wrong city. Now the denied phrase is ignored; an offer elsewhere still counts.
+- **Effect on data:** no text in the USAJobs fixture changes its result. A commercial posting with an
+  explicit denial also becomes not remote, so `jobs.is_remote` and the commercial remote share can move
+  slightly on the next cleaning run. How much on real data is unknown here.
+- **Finished: N21, a note that title keywords match inside words** ("intern" drops "Internal ...").
+  Documentation only; whether to change the matching is Q14.
+- **Parked:** Q14, and Q15 (cleaning overwrites USAJobs' own `RemoteIndicator`).
+- **Reviewed, nothing else found (read only):** the shortlist, the publish path, the cleaning and skills
+  passes, `src/utils/db.py`, the three snapshot views.
+- **Commits:** the N20 commit, which carries this entry.
+- **pytest:** 921 passed, 1 skipped before; 944 passed, 1 skipped after.
+- **For the next run:** the pre-commit script takes about 55 s when every part has its own fresh
+  database and all run at once: pytest in six processes, the round trip, the views and ruff. Balance the
+  test files by `--durations=0` from an earlier run. Only the files that assert
+  "| Database | `jobmarket_test` |" must use `jobmarket_test`.
+
+### Next run
+
+Commits not in main after this run: 60. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: thirty-sixth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

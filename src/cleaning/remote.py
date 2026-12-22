@@ -7,7 +7,9 @@ Signals, in precedence order (documented policy — see tests):
 2. Description POSITIVE patterns ("fully remote", "work from home", ...)
    count only if no NEGATION/HYBRID pattern also appears — boilerplate
    like "this is not a remote position" and hybrid arrangements must not
-   inflate the remote rate.
+   inflate the remote rate. A phrase the posting itself rules out ("not
+   eligible for remote work", "Remote work: No") is not a positive signal;
+   only that phrase is ignored, so a separate offer still counts.
 
 Policy: **hybrid is not remote.** This metric tracks fully-remote
 eligibility; hybrid gets its own treatment if/when a hybrid flag is
@@ -40,6 +42,33 @@ _NEGATION = re.compile(
     re.IGNORECASE,
 )
 
+# A positive phrase inside its own denial. The words allowed between "not" and
+# the phrase are listed, so "do not live near an office, remote work is
+# available" is not read as a denial.
+_PHRASE = (
+    r"(?:(?:fully|full[- ]time|100%|permanent(?:ly)?)[-\s]+){0,3}"
+    r"(?:remote(?:[- ](?:based|positions?|roles?|work|opportunit\w+))?"
+    r"|telecommut\w+|work[- ]from[- ]home|wfh)"
+)
+_PHRASES = rf"{_PHRASE}(?:\s*(?:,|/|\bor\b|\band\b)\s*{_PHRASE}){{0,3}}"
+_REFUSED = (
+    r"(?:available|authorized|permitted|allowed|offered|approved|supported|provided"
+    r"|possible|eligible|applicable|an\s+option)"
+)
+_DENIED = re.compile(
+    r"(?:(?:\bnot|n['\u2019]t)\s+"
+    r"(?:(?:currently|be|being|considered|designated|eligible|authorized|approved|suitable"
+    r"|available|open|offer|allow|permit|support|provide|for|as|to|an?|any)\s+)*"
+    rf"|\bineligible\s+for\s+(?:an?\s+|any\s+)?){_PHRASES}\b"
+    rf"|\b{_PHRASES}(?:\s+(?:options?|arrangements?|schedules?))?"
+    r"(?:\s+(?:is|are|was|will|can|may)(?:\s+not|n['\u2019]t)"
+    r"|\s+(?:cannot|can['\u2019]t|won['\u2019]t)|\s+not|\s*:\s*not)"
+    rf"\s+(?:currently\s+)?(?:be\s+)?{_REFUSED}\b"
+    # "Remote work: No", but not "Work from home: no experience needed"
+    rf"|\b{_PHRASES}\s*:\s*(?:no|none|n/a)(?=\s*(?:[.;,)\n]|$))",
+    re.IGNORECASE,
+)
+
 
 def detect_remote(
     title: str | None,
@@ -49,6 +78,7 @@ def detect_remote(
     if _STRONG.search(title or "") or _STRONG.search(location_display or ""):
         return True
     desc = description or ""
-    if _POSITIVE.search(desc) and not _NEGATION.search(desc):
+    offered = _DENIED.sub(" ", desc)
+    if _POSITIVE.search(offered) and not _NEGATION.search(desc):
         return True
     return False

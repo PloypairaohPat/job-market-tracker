@@ -32,7 +32,7 @@ Options: `--profile PATH` (default `shortlist.toml`), `--out DIR` (default `data
 | Option | Effect |
 |---|---|
 | `lookback_days` (7) | postings whose `jobs.first_seen_at` is within the last N days |
-| `title_include`, `title_exclude` | case-insensitive substrings of the title: keep if any include matches, drop if any exclude matches |
+| `title_include`, `title_exclude` | case-insensitive substrings of the title: keep if any include matches, drop if any exclude matches. A keyword also matches inside a longer word: excluding `intern` drops "Internal Audit Analyst" too |
 | `skills_any`, `skills_all` | `job_skills` matches at confidence >= 0.8, by taxonomy name (`src/cleaning/data/skills.json`, any case) |
 | `metros`, `include_remote` (true) | tracked metros from `src/cleaning/metro.py`; with metros set, `include_remote` also keeps remote postings anywhere; with no metros, `include_remote = false` drops remote postings |
 | `seniority`, `include_no_seniority_signal` (true) | title-based levels (`junior`, `mid`, `senior`, `lead`); postings whose title has no seniority signal are kept and labelled "no title signal" unless you turn that off |

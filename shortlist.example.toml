@@ -12,6 +12,8 @@
 # Title keywords, case-insensitive substrings. include: keep a posting if its
 # title contains ANY of these (empty = keep all). exclude: drop it if its
 # title contains any of these.
+# A keyword also matches inside a longer word: "intern" drops "Internal Audit
+# Analyst" and "International Data Analyst" too; "internship" does not.
 # title_include = ["analyst", "analytics"]
 # title_exclude = ["intern", "principal"]
 
