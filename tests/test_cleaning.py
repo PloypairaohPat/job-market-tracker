@@ -86,6 +86,17 @@ def test_assess_salary_quality(smin, smax, period, expected):
         ("Springfield", "Virginia", "DC"),
         ("Springfield", "Illinois", None),  # many Springfields; only VA claimed
         ("Austin", "Texas", "Austin"),
+        # a tracked city's name in another state is another city
+        ("Burlington", "Vermont", None),  # in the USAJobs fixture
+        ("Arlington", "Texas", None),
+        ("Glendale", "Arizona", None),
+        ("Newark", "Delaware", None),
+        ("Newark", "New Jersey", "NYC"),
+        ("Bethesda", "Maryland", "DC"),
+        ("Arlington", "VA", "DC"),  # a state code works like the name
+        ("Springfield", "VA", "DC"),
+        ("Seattle", "Washington, D.C.", None),
+        ("Chicago", None, "Chicago"),  # no state given: the name is all there is
         ("Boise", "Idaho", None),  # untracked metro -> None
         (None, "Virginia", None),
         ("", None, None),

@@ -99,6 +99,52 @@ def test_an_offer_near_a_negative_word_is_still_remote(text):
     assert detect_remote("Data Analyst", None, text) is True
 
 
+# --- the title: "remote" there is a strong signal, unless it says otherwise ---
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Data Analyst (Not Remote)",
+        "Data Analyst - NO REMOTE",
+        "Data Analyst, Non-Remote",
+        "Data Analyst (not a remote role)",
+        "Data Analyst (not fully remote)",
+        "Remote Sensing Analyst",
+        "Physical Scientist (Remote Sensing)",
+        "Remote Sensor Data Analyst",
+    ],
+)
+def test_a_title_that_denies_remote_or_names_a_field_is_not_remote(title):
+    assert detect_remote(title) is False
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Remote Data Analyst",
+        "Data Analyst (Hybrid/Remote)",
+        "Data Analyst - Remote, No Sponsorship",
+        "Remote Sensing Analyst (Remote)",
+        "Remote Data Analyst (not remote in CA)",
+    ],
+)
+def test_a_title_that_offers_remote_is_remote(title):
+    assert detect_remote(title) is True
+
+
+def test_a_title_denial_beats_the_description_but_a_field_name_does_not():
+    offer = "This is a fully remote position."
+    assert detect_remote("Data Analyst (Not Remote)", None, offer) is False
+    assert detect_remote("Remote Sensing Analyst", None, offer) is True
+
+
+def test_non_remote_in_the_description():
+    assert detect_remote("Analyst", None, "This is a non-remote position.") is False
+    text = "This is a fully remote position supporting non-remote teams."
+    assert detect_remote("Analyst", None, text) is True
+
+
 def test_plain_telecommuting_still_counts_as_remote():
     # unchanged rule: telecommuting without a situational qualifier is a
     # positive signal

@@ -2,6 +2,33 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-ninth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** 9bf44c3. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 61 commits were not in main at the start, so Tier 1 only.
+- **Finished: N25, cities were put in the wrong metro.** The lookup used the city name and ignored the
+  state, except for Washington and Springfield. Arlington, Texas counted as DC, Glendale, Arizona as LA,
+  and Burlington, Vermont (in the USAJobs fixture) as Boston. A city now counts only in its metro's own
+  states. A row with no state is still matched on the name alone. The rule is older than Phase 1.
+- **Finished: N26, titles that say "Not Remote" or "Remote Sensing" were flagged remote.** N20 fixed
+  denials in the description only. "Non-remote" in the description is now read as a denial too.
+- **Effect on data:** the next cleaning run can move `locations.metro_area`, `jobs.is_remote` and every
+  figure built on them. The metro and remote figures in `docs/phase_3_findings.md` and
+  `docs/findings_*.md` were measured under the old rules and were not touched. How far they would move
+  on real data is unknown here.
+- **Not changed:** the parser's own remote flag at ingestion, which the cleaning step overwrites.
+- **Reviewed, nothing else found (read only):** the shortlist, the publish path, the cleaning and skills
+  passes, the snapshot views, `src/utils/db.py`, `docs/time-series-readiness.md`.
+- **Commits:** the N25 commit, which carries this entry.
+- **pytest:** 954 passed, 1 skipped before; 979 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 62. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: thirty-eighth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

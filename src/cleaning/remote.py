@@ -4,6 +4,9 @@ Signals, in precedence order (documented policy — see tests):
 1. STRONG: the word "remote" in the title or location display name.
    Employers put it there deliberately; it wins over hybrid language in
    the description ("Remote" title + "hybrid options available" = remote).
+   Two exceptions: "remote sensing" is a field of work, not a work
+   arrangement, so it is no signal; and a title that only denies it ("Not
+   Remote", "Non-Remote") settles the answer as not remote.
 2. Description POSITIVE patterns ("fully remote", "work from home", ...)
    count only if no NEGATION/HYBRID pattern also appears — boilerplate
    like "this is not a remote position" and hybrid arrangements must not
@@ -31,6 +34,11 @@ from __future__ import annotations
 import re
 
 _STRONG = re.compile(r"\bremote\b", re.IGNORECASE)
+_FIELD_OF_WORK = re.compile(r"\bremote[-\s]+sens(?:ing|ors?)\b", re.IGNORECASE)
+_NON_REMOTE = r"\bnon[-\s]?remote(?:[-\s](?:first|friendly|based|positions?|roles?|work))?\b"
+_STRONG_DENIED = re.compile(
+    rf"\b(?:not|no)\s+(?:(?:an?|fully|100%)\s+)*remote\b|{_NON_REMOTE}", re.IGNORECASE
+)
 _POSITIVE = re.compile(
     r"\b(fully[- ]remote|100%\s*remote|remote[- ](?:first|friendly|based|position|role|work|opportunity)"
     r"|work[- ]from[- ]home|wfh|telecommut\w+)\b",
@@ -67,7 +75,8 @@ _DENIED = re.compile(
     r"|\s+(?:cannot|can['\u2019]t|won['\u2019]t)|\s+not|\s*:\s*not)"
     rf"\s+(?:currently\s+)?(?:be\s+)?{_REFUSED}\b"
     # "Remote work: No", but not "Work from home: no experience needed"
-    rf"|\b{_PHRASES}\s*:\s*(?:no|none|n/a)(?=\s*(?:[.;,)\n]|$))",
+    rf"|\b{_PHRASES}\s*:\s*(?:no|none|n/a)(?=\s*(?:[.;,)\n]|$))"
+    rf"|{_NON_REMOTE}",
     re.IGNORECASE,
 )
 
@@ -97,8 +106,15 @@ def detect_remote(
     location_display: str | None = None,
     description: str | None = None,
 ) -> bool:
-    if _STRONG.search(title or "") or _STRONG.search(location_display or ""):
-        return True
+    denied = False
+    for label in (title or "", location_display or ""):
+        label = _FIELD_OF_WORK.sub(" ", label)
+        offered, n_denials = _STRONG_DENIED.subn(" ", label)
+        if _STRONG.search(offered):
+            return True
+        denied = denied or n_denials > 0
+    if denied:
+        return False
     desc = description or ""
     offered = _DENIED.sub(_drop_denial, desc)
     if _POSITIVE.search(offered) and not _NEGATION.search(desc):
