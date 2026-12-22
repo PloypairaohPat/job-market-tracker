@@ -1,5 +1,10 @@
 """Shared test fixtures and helpers."""
 
+import os
+from urllib.parse import urlsplit
+
+import pytest
+import requests
 from sqlalchemy import text
 from sqlalchemy.engine import Engine, make_url
 
@@ -10,6 +15,27 @@ _SAFE_TEST_HOSTS = frozenset({"localhost", "127.0.0.1"})
 
 class UnsafeTestDatabaseError(RuntimeError):
     """Raised when a destructive test helper is pointed at a non-test database."""
+
+
+@pytest.fixture(autouse=True)
+def no_outside_requests(monkeypatch):
+    """Fail a test that sends a real HTTP request to another machine.
+
+    Clients and pings are faked in this suite. The failure isn't a requests
+    exception, so code that tolerates a failed request (the daily ping)
+    can't hide it. Loopback and METABASE_URL's host (test_metabase_e2e.py)
+    are allowed.
+    """
+    allowed = _SAFE_TEST_HOSTS | {urlsplit(os.environ.get("METABASE_URL", "")).hostname}
+    real_send = requests.adapters.HTTPAdapter.send
+
+    def send(self, request, *args, **kwargs):
+        host = urlsplit(request.url).hostname
+        if host not in allowed:
+            pytest.fail(f"this test sent a real HTTP request to {host}; use a fake session")
+        return real_send(self, request, *args, **kwargs)
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
 
 
 def assert_safe_test_url(url) -> None:

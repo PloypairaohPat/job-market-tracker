@@ -16,6 +16,9 @@
 --
 -- A source's snapshot days are the UTC dates on which ANY of that source's
 -- jobs has a job_snapshots row (the days its search ran and stored results).
+-- A PARTIAL day counts too: a run that stopped early (call budget, API error)
+-- stored only some queries, so an edge next to such a day is flagged exact
+-- when it isn't. Checks 3 and 4 in docs/time-series-readiness.md list them.
 --
 -- Columns:
 --   job_id, market, source

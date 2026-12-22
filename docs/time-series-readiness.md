@@ -18,6 +18,8 @@ Each Adzuna query stops after 5 pages of 50 results, and USAJobs queries after t
 
 A day with no run has no snapshot, and it can never be backfilled: the APIs only answer for today. A job that appeared or disappeared on a missed day is first or last seen on a neighbouring day instead. `v_ingestion_daily` lists the days that have snapshots per source; a missing day is a gap in that view, never a zero row.
 
+A **partial day** is harder to see. A run that stops early (the call budget ran out, or an API error ended it) stores the pages it had already fetched, so the day counts as a snapshot day although some queries were cut short or never ran. Postings only those queries return are absent that day for that reason alone. Checks 3 and 4 below list these days.
+
 ### 3. Changes to the instrument
 
 Anything that changes what the search returns starts a new sample: a change of query list, page limit or sort order. Record the date of each change. Series on either side of it are not directly comparable. `raw_responses.params` records the query and, when set, the sort order of every stored page; `ingestion_runs.params` records the run's settings.
@@ -26,8 +28,10 @@ Anything that changes what the search returns starts a new sample: a change of q
 
 `v_job_observation_spans` gives each analysis-population job its first and last snapshot date and two flags:
 
-- **`entry_is_exact`** is true when the source has a snapshot on the day before the job's first sighting. Then the job really entered the window that day. It is false on the series' first day (everything already listed looks new) and after a missed day.
+- **`entry_is_exact`** is true when the source has a snapshot on the day before the job's first sighting. Then, unless that earlier day was partial, the job really entered the window on its first day. It is false on the series' first day (everything already listed looks new) and after a missed day.
 - **`exit_state`** is `still_listed` when the job was seen on the source's latest snapshot day, `exit_exact` when the source has a snapshot the next day and the job isn't in it, and `exit_in_gap` when the next day has no snapshot.
+
+Both flags ask only whether the source has any snapshot on the neighbouring day. They don't know that a day was partial, so treat an "exact" edge next to a partial day (checks 3 and 4) as unknown.
 
 Even an exact exit means "left the search window that day", not "was taken down". `jobs.removed_at` is reserved and never set for that reason.
 
@@ -80,7 +84,22 @@ WHERE n_responses > pages_stored
 ORDER BY fetch_date, source, query;
 ```
 
-**4. How many spans have exact edges.**
+**4. Queries that stored nothing on a day the source ran.**
+
+```sql
+SELECT d.source, d.fetch_date, q.query
+FROM (SELECT DISTINCT source, fetch_date FROM v_search_window_coverage) d
+JOIN (SELECT DISTINCT source, query FROM v_search_window_coverage) q ON q.source = d.source
+WHERE NOT EXISTS (
+    SELECT 1 FROM v_search_window_coverage c
+    WHERE c.source = d.source AND c.fetch_date = d.fetch_date AND c.query = q.query
+)
+ORDER BY d.fetch_date, d.source, q.query;
+```
+
+Check 3 can't show these, because a query with no stored page has no row in the view. A listed query was not reached that day, failed, or matched nothing. A query added or dropped along the way is also listed for every day outside its use.
+
+**5. How many spans have exact edges.**
 
 ```sql
 SELECT market, entry_is_exact, exit_state, COUNT(*) AS jobs
@@ -89,9 +108,9 @@ GROUP BY market, entry_is_exact, exit_state
 ORDER BY market, entry_is_exact, exit_state;
 ```
 
-Only the `entry_is_exact = true` and `exit_state = 'exit_exact'` group supports a duration. If it is small, there is no duration question to answer yet.
+Only the `entry_is_exact = true` and `exit_state = 'exit_exact'` group supports a duration. If it is small, there is no duration question to answer yet. Leave out edges next to a day that checks 3 or 4 list.
 
-**5. How often jobs leave the window and come back.**
+**6. How often jobs leave the window and come back.**
 
 ```sql
 SELECT market,
@@ -103,14 +122,19 @@ GROUP BY market;
 
 Many jobs with gaps means the window, not the market, drives day-to-day presence: treat daily first-seen and last-seen counts with care.
 
-**6. The first day of the series and each instrument change.**
+**7. The first day of the series and each sort-order change.**
 
 ```sql
-SELECT source, MIN(fetched_at) AS first_fetch,
-       COUNT(DISTINCT params->>'sort_by') AS sort_orders_used
+SELECT source,
+       COALESCE(params->>'sort_by', '(API default)') AS sort_by,
+       MIN(fetched_at) AS first_fetch,
+       MAX(fetched_at) AS last_fetch
 FROM raw_responses
-GROUP BY source;
+GROUP BY 1, 2
+ORDER BY 1, 3;
 ```
+
+One row per source means one sort order throughout.
 
 Exclude the first snapshot day from any "new postings" count, and split any series at a sort-order change.
 

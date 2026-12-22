@@ -2,6 +2,32 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-sixth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** a752710. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 58 commits were not in main at the start, so Tier 1 only.
+- **Finished: N18, two of the D5 checks could miss the problem they look for.** The sort-order check
+  counted distinct values and so ignored "unset": turning `ADZUNA_SORT_BY` on partway looked like one
+  order throughout. And a query that stored nothing on a day (call budget, API error) has no row in
+  `v_search_window_coverage`, so check 3 could not list it. The first now shows each order with its
+  dates; the second is a new check 4, and the later checks are renumbered.
+- **Also in N18:** the docs and view comments said an "exact" edge means the job really arrived or left
+  that day. That is wrong next to a partial day, which counts as a snapshot day. The text now says so;
+  only comments changed in the two view files, not their output. Whether to change the flags is Q13.
+- **Finished: N19, five tests sent a real HTTP request** to the placeholder host `hc.example.com`. They
+  now use the fake ping session, and a guard in `tests/conftest.py` fails any test that does this.
+- **Reviewed, nothing found (read only):** the cleaning and skills passes, the publish path, the
+  shortlist, `src/utils/db.py`.
+- **Commits:** the N18 commit, which carries this entry.
+- **pytest:** 917 passed, 1 skipped before; 921 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 59. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: thirty-fifth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

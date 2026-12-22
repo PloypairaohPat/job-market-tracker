@@ -1,6 +1,7 @@
-"""Unit tests for the reset_schema safety guard (no database needed)."""
+"""Unit tests for conftest's safety guards: reset_schema and outside HTTP requests (no database)."""
 
 import pytest
+import requests
 from sqlalchemy import create_engine
 
 from tests.conftest import UnsafeTestDatabaseError, assert_safe_test_url, reset_schema
@@ -42,3 +43,8 @@ def test_reset_schema_refuses_before_connecting():
     engine = create_engine("postgresql+psycopg2://postgres:postgres@127.0.0.1:1/jobmarket")
     with pytest.raises(UnsafeTestDatabaseError):
         reset_schema(engine)
+
+
+def test_a_real_http_request_to_another_machine_fails_the_test():
+    with pytest.raises(pytest.fail.Exception, match="hc.example.com"):
+        requests.get("https://hc.example.com/ping", timeout=1)

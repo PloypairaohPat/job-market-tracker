@@ -14,7 +14,10 @@
 -- federal = source 'usajobs' AND in_scope. A source's snapshot days are the
 -- UTC dates on which any of its jobs has a job_snapshots row, so a day the
 -- source ran but returned no in-scope job is a row with zeros, and a day it
--- didn't run has no row.
+-- didn't run has no row. A run that stopped early (call budget, API error)
+-- is a row too, with low jobs_seen; the next day's jobs_first_seen can then
+-- include arrivals the partial day missed (checks 3 and 4 in
+-- docs/time-series-readiness.md list such days).
 --
 -- Columns:
 --   market, snapshot_date

@@ -686,7 +686,7 @@ One row per (`source`, `fetch_date` (UTC), `query`), from `raw_responses` only. 
 | `api_total` | the largest total the API reported that day |
 | `pct_captured` | `100 * results_captured / api_total`, one decimal; NULL when the total is missing or 0. Can exceed 100 if the total shrank during the run |
 
-A share below 100 means every snapshot-based measure for that query and day describes the captured slice only, and a job missing from a day may have moved outside the window rather than been taken down. A query with no row on a day was not run that day (a gap, never a zero row).
+A share below 100 means every snapshot-based measure for that query and day describes the captured slice only, and a job missing from a day may have moved outside the window rather than been taken down. A query with no row on a day stored no page that day: it was not run, was cut off by the call budget or an error, or matched nothing (an empty page is not stored). The view never shows a zero row for it; check 4 in `docs/time-series-readiness.md` lists such days.
 
 ### `ADZUNA_SORT_BY` and what a snapshot captures
 
@@ -705,7 +705,7 @@ One row per analysis-population job (commercial = `adzuna`; federal = `usajobs` 
 | `entry_is_exact` | the source has a snapshot on the day before `first_seen_date`, so the job appeared that day (false on the series' first day and after a missed day) |
 | `exit_state` | `still_listed` (seen on the source's latest snapshot day), `exit_exact` (the source has a snapshot the next day and the job isn't in it), `exit_in_gap` (the next day has no snapshot) |
 
-A span is an observation span, not a posting lifetime: "seen" means returned inside the search window.
+A span is an observation span, not a posting lifetime: "seen" means returned inside the search window. Both flags count a partial day (a run that stopped before every query finished) as a snapshot day, so an edge next to one is not really exact; checks 3 and 4 in `docs/time-series-readiness.md` list those days.
 
 ### `v_daily_market_flow`
 

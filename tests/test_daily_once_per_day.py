@@ -97,6 +97,7 @@ def run(tmp_path, adzuna=None, usajobs=None, **kwargs):
         healthcheck_ping_url=PING,
     )
     kwargs.setdefault("once_per_day", True)
+    kwargs.setdefault("ping_session", FakePingSession())  # never the real network
     return daily.run_daily(
         settings=settings,
         database_url=TEST_DB_URL,
