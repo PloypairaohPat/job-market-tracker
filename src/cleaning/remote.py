@@ -9,7 +9,9 @@ Signals, in precedence order (documented policy — see tests):
    like "this is not a remote position" and hybrid arrangements must not
    inflate the remote rate. A phrase the posting itself rules out ("not
    eligible for remote work", "Remote work: No") is not a positive signal;
-   only that phrase is ignored, so a separate offer still counts.
+   only that phrase is ignored, so a separate offer still counts. "This
+   remote position is not eligible for visa sponsorship" refuses something
+   else and stays a positive signal.
 
 Policy: **hybrid is not remote.** This metric tracks fully-remote
 eligibility; hybrid gets its own treatment if/when a hybrid flag is
@@ -69,6 +71,26 @@ _DENIED = re.compile(
     re.IGNORECASE,
 )
 
+# "This remote position is not eligible for visa sponsorship": the phrase names
+# the job, and the words after the match say something else is refused. "Remote
+# positions are not available for this role" is still a denial.
+_NAMES_THE_JOB = re.compile(
+    r"(?!not\b|n['\u2019]t|ineligible).*\bremote[- ](?:positions?|roles?|opportunit)",
+    re.IGNORECASE | re.DOTALL,
+)
+_REFUSES_SOMETHING_ELSE = re.compile(
+    r"\s+(?:for(?!\s+(?:this|the|these|our)\s+(?:positions?|roles?|jobs?|openings?)\b)"
+    r"|to|in|outside)\b",
+    re.IGNORECASE,
+)
+
+
+def _drop_denial(m: re.Match[str]) -> str:
+    """ " " for a phrase the posting rules out; the text itself for one it doesn't."""
+    if _NAMES_THE_JOB.match(m[0]) and _REFUSES_SOMETHING_ELSE.match(m.string, m.end()):
+        return m[0]
+    return " "
+
 
 def detect_remote(
     title: str | None,
@@ -78,7 +100,7 @@ def detect_remote(
     if _STRONG.search(title or "") or _STRONG.search(location_display or ""):
         return True
     desc = description or ""
-    offered = _DENIED.sub(" ", desc)
+    offered = _DENIED.sub(_drop_denial, desc)
     if _POSITIVE.search(offered) and not _NEGATION.search(desc):
         return True
     return False

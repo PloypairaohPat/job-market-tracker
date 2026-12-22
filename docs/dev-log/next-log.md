@@ -2,6 +2,33 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-eighth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** 64955c4. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 60 commits were not in main at the start, so Tier 1 only.
+- **Finished: N22, a mistake in the previous run's N20.** N20 ignores a remote phrase the posting rules
+  out, and it read "This remote position is not eligible for visa sponsorship" as ruling out remote
+  work. Such a job came out not remote. A phrase that names the job (remote position, role or
+  opportunity) now stays an offer when the refusal goes on to something else ("for visa sponsorship",
+  "to residents of ..."). "Remote opportunities are not available for this role" is still a denial.
+- **Finished: N23, `--publish` deleted the owner's own images.** It removed every PNG in
+  `docs/reports/<slug>/` before copying the new charts. Now it removes only charts the previously
+  published report shows and the narrative doesn't use. A file with a chart's name is still replaced.
+- **Finished: N24, "12 percent" was not checked** by the stale-number warning, only "12%".
+- **Test changed:** `test_republishing_replaces_old_charts` now also writes the earlier `report.md` that
+  shows the old chart, because an image no report has shown is kept. What it expects is the same.
+- **Reviewed, nothing else found (read only):** the shortlist, the cleaning and skills passes, the three
+  snapshot views, the sort option, doctor check 11, `src/utils/db.py`.
+- **Commits:** the N22 commit, which carries this entry.
+- **pytest:** 944 passed, 1 skipped before; 954 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 61. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: thirty-seventh Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

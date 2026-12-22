@@ -261,6 +261,15 @@ def test_a_dollar_figure_in_the_render_is_not_stale():
     assert pub.stale_numbers(narrative, "| $85,000 | 33.3% |") == []
 
 
+def test_a_percentage_written_in_words_is_checked_too():
+    lines = ["12 percent, then 47.5 percent.", "8 per cent, 12 Percent", "5 percentage points"]
+    narrative = pub.Narrative({}, {}, lines)
+    assert pub.stale_numbers(narrative, "| 12.0% |") == [
+        "narrative.md line 1: 47.5 percent is not in this run",
+        "narrative.md line 2: 8 per cent is not in this run",
+    ]
+
+
 def test_a_second_publish_is_not_stamped_dirty_by_the_first(tmp_path, monkeypatch):
     """The first publish edits README.md and docs/reports/; publishing again after
     fixing the narrative must not mark the stamp's commit "-dirty" for that."""
@@ -285,8 +294,20 @@ def test_republishing_replaces_old_charts(tmp_path):
     stale = tmp_path / disclosure.SLUG / "old-chart.png"
     stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_bytes(b"x")
+    (stale.parent / "report.md").write_text("# Old\n\n![An old chart](old-chart.png)\n")
     pub.publish(disclosure.SLUG, disc_reader(), tmp_path, None)
     assert not stale.exists()
+
+
+def test_publishing_never_deletes_the_owners_own_images(tmp_path):
+    sections = dict(GOOD, **{"What it means": "Invented.\n\n![My sketch](sketch.png)"})
+    folder = write_narrative(tmp_path, disclosure.SLUG, sections).parent
+    (folder / "sketch.png").write_bytes(b"used by the narrative")
+    (folder / "draft.png").write_bytes(b"not used yet")
+    for _ in range(2):  # the second publish sees sketch.png in the published report
+        pub.publish(disclosure.SLUG, disc_reader(), tmp_path, None)
+        assert (folder / "sketch.png").read_bytes() == b"used by the narrative"
+        assert (folder / "draft.png").read_bytes() == b"not used yet"
 
 
 # --------------------------------------------------------------------- #

@@ -48,7 +48,7 @@ PUBLISH_OUTPUTS = ("docs/reports", "README.md")
 
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _PLACEHOLDER_BLOCK = re.compile(rf"^> \*\*\[{PLACEHOLDER_MARK}: (?P<section>[^\]]+)\]\*\*")
-_PERCENT = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s?%")
+_PERCENT = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s?(?:%|per\s?cent\b)", re.IGNORECASE)
 _DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?\b")
 
 
@@ -304,8 +304,8 @@ def publish(
 
         out = docs_dir / slug
         out.mkdir(parents=True, exist_ok=True)
-        for old in out.glob("*.png"):
-            old.unlink()
+        for name in _old_charts(out, narrative):
+            (out / name).unlink(missing_ok=True)
         charts = []
         for png in sorted(rendered_path.parent.glob("*.png")):
             shutil.copy2(png, out / png.name)
@@ -315,6 +315,17 @@ def publish(
     if readme is not None:
         update_index(readme, docs_dir)
     return PublishResult(path, charts, warnings)
+
+
+def _old_charts(out: Path, narrative: Narrative) -> set[str]:
+    """Charts the previously published report.md shows, for removal. Never an
+    image the narrative uses or one no report has shown: those are the owner's."""
+    previous = out / "report.md"
+    if not previous.exists():
+        return set()
+    shown = {m.group(2) for m in _IMAGE.finditer(previous.read_text(encoding="utf-8"))}
+    own = "\n".join(narrative.raw_lines)
+    return {name for name in shown if Path(name).name == name and name not in own}
 
 
 # --------------------------------------------------------------------- #

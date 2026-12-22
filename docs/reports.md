@@ -111,7 +111,7 @@ git commit -m "Publish: employers and sponsorship"
 git push
 ```
 
-When the data has grown, publish again and read the warnings: they list the narrative's figures that moved.
+When the data has grown, publish again and read the warnings: they list the narrative's figures that moved. Publishing again replaces the report's charts. An image you put in the folder yourself is left alone, unless it has the same file name as a chart.
 
 `uv run python -m src.reports --index` refreshes only the README block (for example after deleting a published report).
 

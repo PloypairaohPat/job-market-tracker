@@ -69,6 +69,9 @@ def test_federal_telework_boilerplate_is_not_remote(text):
         "This position is not authorized for full-time telecommuting.",
         "Telecommuting is not available.",
         "Work from home is not an option.",
+        "This remote position is not available.",
+        "Remote opportunities are not available for this role.",
+        "Remote positions are not offered at this time.",
     ],
 )
 def test_a_denial_of_remote_work_is_not_remote(text):
@@ -84,6 +87,12 @@ def test_a_denial_of_remote_work_is_not_remote(text):
         "Remote work is not limited to one state.",
         # a denial cancels its own phrase, not an offer made elsewhere
         "This is a fully remote position. Remote work is not permitted from abroad.",
+        # the job is remote; what is refused is something else
+        "This remote position is not eligible for visa sponsorship.",
+        "This remote role is not eligible for relocation assistance.",
+        "This fully remote role is not available to residents of Colorado.",
+        "Remote opportunity: not available in New York.",
+        "This remote position is not approved for overtime.",
     ],
 )
 def test_an_offer_near_a_negative_word_is_still_remote(text):
