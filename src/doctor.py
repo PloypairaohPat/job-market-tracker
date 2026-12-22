@@ -59,10 +59,6 @@ CONNECT_TIMEOUT_SECONDS = 5
 SOURCE_VARS = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "USAJOBS_API_KEY", "USAJOBS_USER_AGENT_EMAIL")
 STRAY_SUFFIXES = (".xlsx", ".csv", ".dump", ".log")
 TASK_NOT_RUN_YET = 267011  # SCHED_S_TASK_HAS_NOT_RUN (0x41303)
-# Check 11 warns when a query's captured share is below this. The threshold is
-# a parked decision (docs/dev-log/portfolio-readiness.md); it is not a health
-# check and changes no exit code.
-WINDOW_WARN_PCT = 50
 
 PASS, WARN, FAIL, SKIP, INFO = "PASS", "WARN", "FAIL", "SKIP", "INFO"
 _RANK = {PASS: 0, INFO: 0, SKIP: 0, WARN: 1, FAIL: 2}
@@ -587,6 +583,11 @@ def check_uv_lock(ctx: Context) -> Finding:
 
 # --------------------------------------------------------------------- #
 # 11 search window
+
+# Check 11 warns when a query's captured share is below this. The threshold is
+# a parked decision (docs/dev-log/portfolio-readiness.md); it is not a health
+# check and changes no exit code.
+WINDOW_WARN_PCT = 50
 
 
 def window_finding(rows: list[Mapping[str, Any]]) -> Finding:

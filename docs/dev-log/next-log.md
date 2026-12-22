@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-fourth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** 94fb982. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 56 commits were not in main at the start, so Tier 1 only.
+- **Finished: N14, the owner's first step ended in a merge conflict.** Step 1 says to merge
+  `claude/battery-fix`, then this work. Both add constants at the same line of `src/doctor.py`, so
+  the second merge conflicted. `WINDOW_WARN_PCT` moved down beside check 11; its value and behaviour
+  are unchanged. No test was added: the proof is `git merge-tree`, which needs the other branch.
+- **Trial merge** of `claude/battery-fix` and this work, in a temporary worktree, not pushed: no
+  conflict in either order, and the full pre-commit script passed on the result (922 passed, 1 skipped).
+- **Owner step 1 corrected** in `portfolio-readiness.md`: open one PR, for `claude/portfolio-next`. It
+  contains all of `claude/portfolio-readiness`, which on its own still has the conflict.
+- **Also run, nothing found:** every query in `docs/time-series-readiness.md` and the shortlist with
+  the example profile, on the demo database.
+- **Added to the backlog:** N15 (a profile saved with a byte-order mark). Not fixed: Tier 4.
+- **Commits:** the N14 commit, which carries this entry.
+- **pytest:** 910 passed, 1 skipped before and after.
+- **For the next run:** pytest takes about 70 s instead of 210 s when the test files are split over
+  four processes, each on its own fresh database (`jobmarket_test`, `jobmarket_test_2`, ...). The files
+  that assert "| Database | `jobmarket_test` |" must run in the process that uses `jobmarket_test`.
+
+### Next run
+
+Commits not in main after this run: 57. The brake holds until the owner merges. N7, N8, N9, N13 and
+N15 stay open.
+
 ## 2026-12-22: thirty-third Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

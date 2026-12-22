@@ -128,7 +128,7 @@ recording what last worked.
 
 Windows PowerShell, from the repo root.
 
-1. **Merge.** Check CI on `claude/battery-fix` and merge it if green; then open and merge this branch's PR. Then:
+1. **Merge.** Check CI on `claude/battery-fix` and merge it if green; then open and merge a PR for `claude/portfolio-next`, which contains all of this branch. (This branch on its own conflicts with `claude/battery-fix` in `src/doctor.py`; `claude/portfolio-next` does not.) Then:
    ```
    git checkout main
    git pull
@@ -137,7 +137,7 @@ Windows PowerShell, from the repo root.
    uv run python scripts/apply_views.py
    uv run python -m src.doctor
    ```
-   Expect "25 views applied" for this branch alone, or "26 views applied" once `claude/portfolio-next` is merged too (it adds `v_analysis_population`). The doctor now has 11 checks; check 11 may WARN (see step 3).
+   Expect "26 views applied" (25 from this branch, plus `v_analysis_population` from `claude/portfolio-next`). The doctor now has 11 checks; check 11 may WARN (see step 3).
 2. **Git identity** for the owner's own commits (use the GitHub noreply address from github.com/settings/emails):
    ```
    git config user.name "Pat Ploypairaoh"
