@@ -2,6 +2,32 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-third Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** 7f2e333. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 55 commits were not in main at the start, so Tier 1 only.
+- **Finished: N12, the reports could not be rendered under Windows' default encoding.** The report
+  modules wrote `report.md` in the locale's encoding. That is UTF-8 in CI and cp1252 on a Windows
+  console, which has no "≥" or "−", so all four reports stopped with `UnicodeEncodeError`, on a plain
+  render and on `--publish`. Reproduced by running the commands under a cp1252 locale on this VM, not
+  on Windows itself. The four write calls are on main too, so this predates Phase 1. A machine with
+  `PYTHONUTF8=1` set is not affected; `run_daily.ps1` sets it, so the daily runner was not.
+- **Also changed:** every other text file opened in `src/` and `scripts/` now names UTF-8. The
+  merge-candidate CSVs were written in the locale's encoding and read back as UTF-8.
+- **Checked under the cp1252 locale after the fix:** the demo seed, `apply_views.py`, all four renders,
+  `--index`, the demo refusal of `--publish`, cleaning, skills, the visa scan, the sponsor match, the
+  shortlist, doctor and the health check. Publishing itself is covered by the new test.
+- **Why it was missed:** every earlier run tested on Linux with a UTF-8 locale.
+- **Commits:** the N12 commit, which carries this entry.
+- **pytest:** 903 passed, 1 skipped before; 910 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 56. The brake holds until the owner merges. N7, N8, N9 and N13
+stay open.
+
 ## 2026-12-21: thirty-second Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

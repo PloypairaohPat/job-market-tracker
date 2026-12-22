@@ -503,7 +503,7 @@ def render(data: SkillDemand, provenance: Provenance, out_dir: Path) -> Path:
 
     _methods(doc, data)
     path = out / "report.md"
-    path.write_text(doc.render())
+    path.write_text(doc.render(), encoding="utf-8")
     return path
 
 

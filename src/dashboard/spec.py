@@ -120,7 +120,7 @@ def _card(raw: dict) -> Card:
 def load_dashboards(directory: Path = DASHBOARDS_DIR) -> list[Dashboard]:
     dashboards = []
     for path in sorted(directory.glob("*.json")):
-        raw = json.loads(path.read_text())
+        raw = json.loads(path.read_text(encoding="utf-8"))
         dashboards.append(
             Dashboard(
                 slug=path.stem,
@@ -134,7 +134,7 @@ def load_dashboards(directory: Path = DASHBOARDS_DIR) -> list[Dashboard]:
 
 
 def card_sql(card: Card, directory: Path = DASHBOARDS_DIR) -> str:
-    return (directory / "sql" / card.sql_file).read_text()
+    return (directory / "sql" / card.sql_file).read_text(encoding="utf-8")
 
 
 # --------------------------------------------------------------------- #

@@ -80,7 +80,7 @@ def write_candidates(session: Session, out: Path) -> int:
     ]
     candidates = find_sponsor_match_candidates(company_keys, employer_keys)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", newline="") as fh:
+    with out.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=FIELDNAMES)
         writer.writeheader()
         for cand in candidates:

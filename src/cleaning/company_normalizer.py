@@ -58,7 +58,7 @@ _WS = re.compile(r"\s+")
 
 @lru_cache(maxsize=1)
 def _aliases() -> dict[str, str]:
-    raw = json.loads(ALIASES_PATH.read_text())["aliases"]
+    raw = json.loads(ALIASES_PATH.read_text(encoding="utf-8"))["aliases"]
     return {k: v for k, v in raw.items() if not k.startswith("_comment")}
 
 

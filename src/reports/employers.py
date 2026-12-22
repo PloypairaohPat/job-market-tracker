@@ -738,7 +738,7 @@ def render(data: EmployersReport, provenance: Provenance, out_dir: Path) -> Path
     check_sponsorship_text(text)
     check_caveats(text)
     path = out / "report.md"
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return path
 
 

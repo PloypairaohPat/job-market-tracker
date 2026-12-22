@@ -39,7 +39,7 @@ def apply_views(database_url: str, views_dir: Path = VIEWS_DIR) -> list[str]:
             # header comments). Same connection, so still one transaction.
             cursor = conn.connection.cursor()
             for path in files:
-                cursor.execute(path.read_text())
+                cursor.execute(path.read_text(encoding="utf-8"))
             cursor.close()
     finally:
         engine.dispose()

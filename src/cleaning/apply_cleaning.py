@@ -186,7 +186,7 @@ def apply_companies(session: Session, candidates_out: Path) -> dict[str, int]:
 
     candidates = find_merge_candidates(names)
     candidates_out.parent.mkdir(parents=True, exist_ok=True)
-    with candidates_out.open("w", newline="") as fh:
+    with candidates_out.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(
             fh, fieldnames=["name_a", "name_b", "relation", "similarity", "approved"]
         )

@@ -351,7 +351,7 @@ def render(data: SalaryReport, provenance: Provenance, out_dir: Path) -> Path:
     text = doc.render()
     check_salary_wording(text)
     path = out / "report.md"
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return path
 
 

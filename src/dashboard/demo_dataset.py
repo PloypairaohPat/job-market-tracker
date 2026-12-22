@@ -105,8 +105,8 @@ class FixtureClient(AdzunaClient):
     def __init__(self):
         super().__init__(app_id="demo", app_key="demo", min_request_interval=0.0)
         self._pages = [
-            json.loads((FIXTURES / "adzuna_page_1.json").read_text()),
-            json.loads((FIXTURES / "adzuna_page_2.json").read_text()),
+            json.loads((FIXTURES / "adzuna_page_1.json").read_text(encoding="utf-8")),
+            json.loads((FIXTURES / "adzuna_page_2.json").read_text(encoding="utf-8")),
         ]
 
     def iter_search(self, query, max_results=1000, results_per_page=50, **filters):
@@ -138,7 +138,9 @@ class FixtureUSAJobsClient(USAJobsClient):
         super().__init__(
             api_key="demo", user_agent_email="fake@example.com", min_request_interval=0.0
         )
-        self._page = json.loads((FIXTURES / "usajobs_sample_response.json").read_text())
+        self._page = json.loads(
+            (FIXTURES / "usajobs_sample_response.json").read_text(encoding="utf-8")
+        )
 
     def iter_search(self, query=None, max_results=1000, results_per_page=25, **filters):
         yield 1, copy.deepcopy(self._page)

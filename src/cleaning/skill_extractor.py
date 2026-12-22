@@ -57,7 +57,7 @@ def _default_pattern(terms: list[str]) -> str:
 def load_taxonomy(path: Path = TAXONOMY_PATH) -> list[SkillDef]:
     """Load and compile the taxonomy. Raises on malformed entries —
     a broken taxonomy should fail loudly at startup, not mis-extract."""
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(encoding="utf-8"))
     defs: list[SkillDef] = []
     seen: set[str] = set()
     for entry in raw["skills"]:
