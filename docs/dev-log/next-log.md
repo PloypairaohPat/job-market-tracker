@@ -2,6 +2,31 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: thirty-fifth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked.
+- **Starting head:** f381001. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 57 commits were not in main at the start, so Tier 1 only.
+- **Finished: N15 and N16, two defects in how Phase 1's files meet Windows programs.** A
+  `shortlist.toml` saved with a byte-order mark was refused as invalid TOML, and one in another encoding
+  gave a traceback. The shortlist's CSV had no mark, so Excel on Windows reads it as cp1252 and garbles
+  the dash in every salary range. `narrative.md` had the same encoding traceback, and a mark before a
+  first-line `##` heading hid that section. All are fixed, each with a test that failed first. None was
+  reproduced in Excel or PowerShell themselves, which this VM does not have.
+- **N15 moved from Tier 4 to Tier 1:** it is a defect in shipped code, not a new convenience.
+- **Test expectation changed:** the two shortlist tests that read the CSV back now read it as
+  `utf-8-sig`, because the file starts with the mark.
+- **Reviewed, nothing found (read only):** doctor check 11, the Adzuna sort option, the owner steps.
+- **Added to the backlog:** N17 (the CSV open in Excel during a second run). Not fixed: Tier 4.
+- **Commits:** the N15 commit, which carries this entry.
+- **pytest:** 910 passed, 1 skipped before; 917 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 58. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: thirty-fourth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

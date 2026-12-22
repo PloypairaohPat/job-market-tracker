@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import csv
 import os
 from datetime import UTC, datetime, timedelta
@@ -97,6 +98,21 @@ def test_bad_toml_is_a_profile_error(tmp_path):
     path = tmp_path / "shortlist.toml"
     path.write_text("lookback_days = \n", encoding="utf-8")
     with pytest.raises(ProfileError, match="isn't valid TOML"):
+        sl.load_profile(path, SKILLS)
+
+
+def test_a_profile_saved_with_a_byte_order_mark_is_read(tmp_path):
+    # Windows PowerShell 5.1's `-Encoding UTF8` writes one
+    path = tmp_path / "shortlist.toml"
+    path.write_text("lookback_days = 3\n", encoding="utf-8-sig")
+    assert sl.load_profile(path, SKILLS).lookback_days == 3
+
+
+@pytest.mark.parametrize("encoding", ["cp1252", "utf-16"])
+def test_a_profile_in_another_encoding_is_a_profile_error(tmp_path, encoding):
+    path = tmp_path / "shortlist.toml"
+    path.write_text('title_include = ["café"]\n', encoding=encoding)
+    with pytest.raises(ProfileError, match="isn't saved as UTF-8"):
         sl.load_profile(path, SKILLS)
 
 
@@ -248,7 +264,16 @@ def test_markdown_and_csv_for_entries_and_for_an_empty_result(tmp_path):
     assert sl.TRUNCATION_CAVEAT not in empty
     path = tmp_path / "x.csv"
     sl.write_csv([], path)
-    assert list(csv.reader(path.open())) == [list(sl.CSV_COLUMNS)]
+    assert list(csv.reader(path.open(encoding="utf-8-sig"))) == [list(sl.CSV_COLUMNS)]
+
+
+def test_csv_is_marked_as_utf8_so_excel_reads_the_salary_dash(tmp_path):
+    path = tmp_path / "x.csv"
+    sl.write_csv(sl.collapse([row(salary_min=70000, salary_max=90000)]), path)
+    assert path.read_bytes().startswith(codecs.BOM_UTF8)
+    (entry,) = csv.DictReader(path.open(encoding="utf-8-sig"))
+    assert entry["title"] == "Data Analyst"
+    assert entry["salary"].startswith("$70,000–$90,000")
 
 
 # --------------------------------------------------------------------- #
@@ -323,7 +348,7 @@ def test_runs_on_the_demo_seed_with_the_example_profile(tmp_path):
     assert entries and path == out / f"shortlist-{datetime.now(UTC):%Y-%m-%d}.md"
     text = path.read_text(encoding="utf-8")
     assert "**Synthetic demo data, not real postings.**" in text
-    rows = list(csv.DictReader(path.with_suffix(".csv").open(encoding="utf-8")))
+    rows = list(csv.DictReader(path.with_suffix(".csv").open(encoding="utf-8-sig")))
     assert len(rows) == len(entries)
     assert sum(int(r["postings"]) for r in rows) >= len(rows)
 

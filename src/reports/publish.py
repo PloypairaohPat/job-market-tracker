@@ -121,7 +121,12 @@ def read_narrative(slug: str, docs_dir: Path = DOCS_REPORTS) -> Narrative:
             f"{path} doesn't exist. Create it with `python -m src.reports {slug} "
             "--init-narrative`, write each section, then publish."
         )
-    raw = path.read_text(encoding="utf-8")
+    try:
+        raw = path.read_text(encoding="utf-8-sig")  # a byte-order mark is not text
+    except UnicodeDecodeError as exc:
+        raise PublishRefused(
+            f"{path} isn't saved as UTF-8; in Notepad, use Save as and choose UTF-8"
+        ) from exc
     lines = raw.splitlines()
     sections: dict[str, list[str]] = {}
     line_of: dict[str, int] = {}

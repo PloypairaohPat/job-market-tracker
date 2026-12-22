@@ -100,7 +100,12 @@ def load_profile(path: Path, skill_names: Iterable[str] | None = None) -> Profil
     """Read and validate a TOML profile. Unknown keys and values are errors,
     so a typo can't silently empty the shortlist."""
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+        # utf-8-sig: Windows PowerShell 5.1 saves UTF-8 with a byte-order mark
+        raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except UnicodeDecodeError as exc:
+        raise ProfileError(
+            f"{path.name} isn't saved as UTF-8; in Notepad, use Save as and choose UTF-8"
+        ) from exc
     except tomllib.TOMLDecodeError as exc:
         raise ProfileError(f"{path.name} isn't valid TOML: {exc}") from exc
     return parse_profile(raw, skill_names)
@@ -413,7 +418,9 @@ CSV_COLUMNS = (
 
 
 def write_csv(entries: list[Entry], path: Path) -> None:
-    with path.open("w", newline="", encoding="utf-8") as fh:
+    # utf-8-sig: without the mark, Excel on Windows reads the file as cp1252 and
+    # garbles the dash in every salary range
+    with path.open("w", newline="", encoding="utf-8-sig") as fh:
         writer = csv.writer(fh)
         writer.writerow(CSV_COLUMNS)
         for e in entries:

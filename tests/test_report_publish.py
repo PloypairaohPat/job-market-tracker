@@ -186,6 +186,22 @@ def test_publish_refuses_a_missing_narrative(tmp_path):
         pub.publish(disclosure.SLUG, disc_reader(), tmp_path, None)
 
 
+def test_a_narrative_that_starts_with_a_byte_order_mark_is_read(tmp_path):
+    path = write_narrative(tmp_path, disclosure.SLUG, GOOD)
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text[text.index("## ") :], encoding="utf-8-sig")  # no title above it
+    assert set(pub.read_narrative(disclosure.SLUG, tmp_path).sections) == set(GOOD)
+
+
+@pytest.mark.parametrize("encoding", ["cp1252", "utf-16"])
+def test_publish_refuses_a_narrative_in_another_encoding(tmp_path, encoding):
+    path = write_narrative(tmp_path, disclosure.SLUG, dict(GOOD, Headline="Invented – text"))
+    path.write_text(path.read_text(encoding="utf-8"), encoding=encoding)
+    with pytest.raises(pub.PublishRefused, match="isn't saved as UTF-8"):
+        pub.publish(disclosure.SLUG, disc_reader(), tmp_path, None)
+    assert not (tmp_path / disclosure.SLUG / "report.md").exists()
+
+
 @pytest.mark.parametrize(
     ("sections", "reason"),
     [

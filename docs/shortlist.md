@@ -15,7 +15,7 @@ Copy-Item "shortlist.example.toml" "shortlist.toml"
 notepad "shortlist.toml"
 ```
 
-Uncomment and edit the options you want. A misspelled option, metro, seniority level, visa bucket or skill name stops the command with a message naming it, so a typo can't silently empty the list.
+Save it as UTF-8 (Notepad's default). Uncomment and edit the options you want. A misspelled option, metro, seniority level, visa bucket or skill name stops the command with a message naming it, so a typo can't silently empty the list.
 
 ## Run it
 
@@ -23,7 +23,7 @@ Uncomment and edit the options you want. A misspelled option, metro, seniority l
 uv run python -m src.shortlist
 ```
 
-It prints the number of entries and the path, for example `data\shortlist\shortlist-2026-03-09.md`, with a `.csv` beside it. A second run on the same UTC day overwrites that day's files. `make shortlist` runs the same command where `make` is available.
+It prints the number of entries and the path, for example `data\shortlist\shortlist-2026-03-09.md`, with a `.csv` beside it (UTF-8 with a byte-order mark, so Excel on Windows shows the salary dash correctly). A second run on the same UTC day overwrites that day's files. `make shortlist` runs the same command where `make` is available.
 
 Options: `--profile PATH` (default `shortlist.toml`), `--out DIR` (default `data\shortlist`), `--database-url URL` (default `DATABASE_URL`).
 
