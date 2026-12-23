@@ -170,6 +170,11 @@ def read_narrative(slug: str, docs_dir: Path = DOCS_REPORTS) -> Narrative:
         # Comments go first: the init comment names the "[TO WRITE: ...]" block
         # in the render, and the owner may leave it in place.
         text = _COMMENT.sub("", body).strip()
+        if "<!--" in text:
+            raise PublishRefused(
+                f"{path}: section {section!r} has an HTML comment that is never closed (`-->`); "
+                "GitHub would hide everything after it"
+            )
         if not text:
             what = "holds only the init comment" if INIT_COMMENT_TAG in body else "is empty"
             raise PublishRefused(f"{path}: section {section!r} {what}")

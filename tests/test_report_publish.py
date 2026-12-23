@@ -383,6 +383,57 @@ def test_report3_knows_an_employer_without_its_legal_suffix(paragraph, refused):
 
 
 @pytest.mark.parametrize(
+    ("body", "refused"),
+    [
+        # a list or table belongs to the paragraph above it, blank line or not
+        ("Employers with a record of LCA filings:\n\n- Zeta Analytics\n- Others", True),
+        ("Some have LCA filings.\n\n- Others\n\n- Zeta Analytics", True),
+        ("Some have LCA filings.\n\n1. Others\n2. Zeta Analytics", True),
+        ("LCA filings:\n\n| Employer |\n|---|\n| Zeta Analytics |", True),
+        ("**These have filed LCAs:**\n\nZeta Analytics, and others.", True),
+        # so does everything under a subheading, until the next one
+        ("### Filing record\n\nOne stands out.\n\nZeta Analytics leads.", True),
+        ("### Filing record\nZeta Analytics leads.", True),
+        ("### Filing record\n\nMany.\n\n### Hiring\n\nZeta Analytics leads.", False),
+        # separate paragraphs stay separate
+        ("Zeta Analytics posts the most roles.\n\nMost have LCA filings.", False),
+        ("Most have LCA filings.\n\nZeta Analytics posts the most roles.", False),
+        ("The most roles:\n\n- Zeta Analytics\n\nMost have LCA filings.", False),
+        # other words for the same subject
+        ("The largest filer is Zeta Analytics.", True),
+        ("On F-1 OPT, start with Zeta Analytics.", True),
+        ("Zeta Analytics had two H-1Bs.", True),
+        ("Zeta Analytics had two H\u20111Bs.", True),
+        ("Zeta Analytics helps with work authorization.", True),
+        ("Many opt for Zeta Analytics.", False),  # the verb, not OPT
+    ],
+)
+def test_report3_reads_lists_and_subheadings_with_what_introduces_them(body, refused):
+    found = [
+        name
+        for passage in employers.passages(body)
+        for name in employers.employers_beside_sponsorship(passage, ["Zeta Analytics, Inc."])
+    ]
+    assert bool(found) is refused
+
+
+def test_report3_refuses_a_list_of_employers_under_a_sponsorship_sentence(tmp_path):
+    body = "Employers with a record of LCA filings:\n\n- FAKE Alpha\n- FAKE Agency A"
+    write_narrative(tmp_path, employers.SLUG, dict(EMP_GOOD, **{"What it means": body}))
+    with pytest.raises(GuardrailError, match="names"):
+        pub.publish(employers.SLUG, emp_reader(), tmp_path, None)
+    assert not (tmp_path / employers.SLUG / "report.md").exists()
+
+
+def test_an_html_comment_that_never_closes_is_refused(tmp_path):
+    """GitHub would hide everything after it, the tables included."""
+    body = "Invented text. <!-- a note to self\n\nMore invented text."
+    write_narrative(tmp_path, employers.SLUG, dict(EMP_GOOD, Headline=body))
+    with pytest.raises(pub.PublishRefused, match="'Headline'.*never closed"):
+        pub.publish(employers.SLUG, emp_reader(), tmp_path, None)
+
+
+@pytest.mark.parametrize(
     "claim", ["Most employers don't sponsor.", "Most employers don\u2019t sponsor."]
 )
 def test_report3_narrative_still_meets_the_sponsorship_wording_rule(tmp_path, claim):

@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-23: forty-fourth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 2a86e8e. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 66 commits were not in main at the start, so Tier 1 only.
+- **Finished: N33, a list of employers could still be published under a sponsorship sentence.** The
+  Report 3 check read one paragraph at a time, so "Employers with a record of LCA filings:", a blank
+  line and a list of names passed. A list or table is now read with the paragraph above it, text after
+  a colon with the line that introduces it, and everything under a subheading with that subheading.
+  "The largest filer is ...", "on F-1 OPT, start with ..." and "had two H-1Bs" also passed, because
+  those words weren't on the list. They are now.
+- **Limit:** a name in one paragraph and "They have filed LCAs too" in the next still passes.
+  `docs/reports.md` says so.
+- **Finished: N34, an HTML comment that is never closed is refused.** GitHub would have hidden the rest
+  of the published report.
+- **Reviewed, nothing else found (read only):** the rest of the publish path, the shortlist, the cleaning
+  and skills passes, remote and metro detection, the three snapshot views, the sort option, doctor
+  check 11, `src/utils/db.py`.
+- **Commits:** the N33 commit, which carries this entry.
+- **pytest:** 1021 passed, 1 skipped before; 1040 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 67. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-23: forty-third Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

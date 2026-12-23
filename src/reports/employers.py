@@ -856,9 +856,41 @@ def _methods(doc: Doc, data: EmployersReport) -> None:
 # --------------------------------------------------------------------- #
 # publishing (src/reports/publish.py)
 
+_DASH = "[-\u2010\u2011\u2013]?"
 _SPONSORSHIP_WORDS = re.compile(
-    r"\b(sponsor\w*|LCAs?|H-?1B|visas?|filings?|filed|certified|outlook)\b", re.IGNORECASE
+    rf"\b(sponsor\w*|LCAs?|H{_DASH}1Bs?|F{_DASH}1|(?-i:OPT)|visas?|fil(?:e[ds]?|ers?|ings?)"
+    r"|certified|outlook|petition\w*|immigra\w+|green\s+cards?|work\s+authori[sz]ation)\b",
+    re.IGNORECASE,
 )
+_HEADING = re.compile(r"^#{1,6}\s")
+_LIST_OR_TABLE = re.compile(r"^\s*(?:[-*+]\s|\d+[.)]\s|\|)")
+
+
+def passages(body: str) -> list[str]:
+    """`body` in the pieces the naming rule reads: its paragraphs, each with
+    what introduces it. A list or table is read with the paragraph above it, so
+    is anything after a line ending in a colon, and every piece is read with
+    the subheading it stands under."""
+    pieces: list[str] = []
+    heading = ""
+    lead: str | None = None  # the piece a list, or text after a colon, continues
+    # a heading line is its own block, whether or not a blank line follows it
+    spaced = re.sub(r"^(#{1,6}\s.*)$", r"\n\1\n", body, flags=re.MULTILINE)
+    for block in re.split(r"\n\s*\n", spaced.strip("\n")):
+        if not block.strip():
+            continue
+        if _HEADING.match(block.lstrip("\n")):
+            heading, lead = block.strip(), None
+            pieces.append(heading)
+            continue
+        introduced = lead is not None and lead.rstrip(" *_").endswith(":")
+        if lead is not None and (introduced or _LIST_OR_TABLE.match(block)):
+            lead = f"{lead}\n\n{block}"
+            pieces[-1] = f"{heading}\n\n{lead}"
+        else:
+            lead = block
+            pieces.append(f"{heading}\n\n{lead}")
+    return pieces
 
 
 # Punctuation (as company_normalizer drops it) and Markdown emphasis, plus the
@@ -891,16 +923,16 @@ def employers_beside_sponsorship(paragraph: str, names: list[str]) -> list[str]:
 
 def check_published(data: EmployersReport, sections: dict[str, str], text: str) -> None:
     """The rendered text guardrails, run again over the merged narrative, plus
-    the privacy rule for narrative text: a paragraph that talks about
-    sponsorship never names an employer from the top-employers tables."""
+    the privacy rule for narrative text: a passage (see `passages`) that talks
+    about sponsorship never names an employer from the top-employers tables."""
     check_sponsorship_text(text)
     check_caveats(text)
     names = sorted({e.name for h in data.hiring.values() for e in h.top if e.name}, key=len)
     for section, body in sections.items():
-        for paragraph in re.split(r"\n\s*\n", body):
-            named = employers_beside_sponsorship(paragraph, names)
+        for passage in passages(body):
+            named = employers_beside_sponsorship(passage, names)
             if named:
                 raise GuardrailError(
-                    f"narrative section {section!r} names {named} in a paragraph about "
-                    "sponsorship: employers are named only beside their posting counts"
+                    f"narrative section {section!r} names {named} in a paragraph, list or "
+                    "subsection about sponsorship: employers are named only beside their posting counts"
                 )
