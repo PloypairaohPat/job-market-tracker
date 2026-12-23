@@ -898,19 +898,28 @@ def passages(body: str) -> list[str]:
 _NAME_NOISE = re.compile(r"[\s.,'\u2019\"*_`]+")
 
 
+_AMPERSAND = re.compile(r"\s*&(?:amp;)?\s*", re.IGNORECASE)
+
+
+def _plain(text: str) -> str:
+    """`text` without name noise, and with "&" (or "&amp;") written "and"."""
+    return _NAME_NOISE.sub(" ", _AMPERSAND.sub(" and ", text))
+
+
 def employers_beside_sponsorship(paragraph: str, names: list[str]) -> list[str]:
     """The `names` a paragraph about sponsorship contains; [] for any other paragraph.
 
     A name counts as the tables print it ("Acme, Inc.", any case) and without
-    its legal suffix or leading "The" ("Acme"). The short form must start with
-    a capital or a digit, so "a target" isn't Target Corporation.
+    its legal suffix or leading "The" ("Acme"), with "&" and "and" alike. The
+    short form must start with a capital or a digit, so "a target" isn't
+    Target Corporation.
     """
     if not _SPONSORSHIP_WORDS.search(paragraph):
         return []
-    text = _NAME_NOISE.sub(" ", paragraph)
+    text = _plain(paragraph)
     named = []
     for name in names:
-        full, short = _NAME_NOISE.sub(" ", name).strip(), rule_key(name)
+        full, short = _plain(name).strip(), _plain(rule_key(name)).strip()
         in_full = full and re.search(rf"(?<!\w){re.escape(full)}(?!\w)", text, re.I)
         in_short = short and any(
             not m[0][0].islower()

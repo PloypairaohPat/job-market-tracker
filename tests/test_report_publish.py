@@ -611,3 +611,18 @@ def test_both_ends_of_a_dollar_range_are_checked(text, stale):
     assert pub.stale_numbers(narrative, rendered) == [
         f"narrative.md line 1: {s} is not in this run" for s in stale
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("Acme & Zeta LLP", "Acme and Zeta has filed LCAs."),
+        ("Acme & Zeta LLP", "Acme &amp; Zeta has filed LCAs."),
+        ("Acme and Zeta, Inc.", "Acme & Zeta has filed LCAs."),
+        ("A&Z", "A&amp;Z sponsors."),
+        ("A&Z", "A&Z sponsors."),
+    ],
+)
+def test_an_ampersand_and_the_word_and_are_the_same_name(name, text):
+    assert employers.employers_beside_sponsorship(text, [name]) == [name]
+    assert employers.employers_beside_sponsorship("Acme has filed LCAs.", [name]) == []

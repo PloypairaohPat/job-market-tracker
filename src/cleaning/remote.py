@@ -11,7 +11,8 @@ Signals, in precedence order (documented policy — see tests):
    count only if no NEGATION/HYBRID pattern also appears — boilerplate
    like "this is not a remote position" and hybrid arrangements must not
    inflate the remote rate. A phrase the posting itself rules out ("not
-   eligible for remote work", "Remote work: No") is not a positive signal;
+   eligible for remote work", "Remote work: No", "telecommuting is
+   prohibited") is not a positive signal;
    only that phrase is ignored, so a separate offer still counts. "This
    remote position is not eligible for visa sponsorship" refuses something
    else and stays a positive signal. "Hybrid cloud" and "hybrid
@@ -80,12 +81,14 @@ _REFUSED = (
 _DENIED = re.compile(
     r"(?:(?:\bnot|n['\u2019]t)\s+"
     r"(?:(?:currently|be|being|considered|designated|eligible|authorized|approved|suitable"
-    r"|available|open|offer|allow|permit|support|provide|for|as|to|an?|any)\s+)*"
+    r"|available|open|offer|allow|permit|support|provide|for|as|to|an?|any|virtual|hybrid|or)\s+)*"
+    r"|\b(?:no|without)\s+(?:(?:an?|any|virtual|hybrid|or)\s+)*"
     rf"|\bineligible\s+for\s+(?:an?\s+|any\s+)?){_PHRASES}\b"
     rf"|\b{_PHRASES}(?:\s+(?:options?|arrangements?|schedules?))?"
     r"(?:\s+(?:is|are|was|will|can|may)(?:\s+not|n['\u2019]t)"
     r"|\s+(?:cannot|can['\u2019]t|won['\u2019]t)|\s+not|\s*:\s*not)"
     rf"\s+(?:currently\s+)?(?:be\s+)?{_REFUSED}\b"
+    rf"|\b{_PHRASES}\s+(?:is|are)\s+(?:currently\s+)?(?:unavailable|prohibited)\b"
     # "Remote work: No", but not "Work from home: no experience needed"
     rf"|\b{_PHRASES}\s*:\s*(?:no|none|n/a)(?=\s*(?:[.;,)\n]|$))"
     rf"|{_NON_REMOTE}",
@@ -96,7 +99,7 @@ _DENIED = re.compile(
 # the job, and the words after the match say something else is refused. "Remote
 # positions are not available for this role" is still a denial.
 _NAMES_THE_JOB = re.compile(
-    r"(?!not\b|n['\u2019]t|ineligible).*\bremote[- ](?:positions?|roles?|opportunit)",
+    r"(?!not\b|n['\u2019]t|no\b|without\b|ineligible).*\bremote[- ](?:positions?|roles?|opportunit)",
     re.IGNORECASE | re.DOTALL,
 )
 _REFUSES_SOMETHING_ELSE = re.compile(

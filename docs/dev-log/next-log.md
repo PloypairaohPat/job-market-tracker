@@ -2,6 +2,35 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-23: forty-fifth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 8930d72. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 67 commits were not in main at the start, so Tier 1 only.
+- **Finished: N35, "Acme and Zeta" is the employer the tables print as "Acme & Zeta".** The Report 3
+  check compared the two as different names, so a sponsorship sentence could name the employer by
+  writing "and". The same went for "&amp;".
+- **Finished: N36, four more ways of refusing remote work.** "Telecommuting is prohibited", "remote work
+  is unavailable", "no telecommuting" and "not a virtual or remote position" were flagged remote.
+- **Effect on data:** the next cleaning run can turn some postings not remote. How many on real data is
+  unknown here. The published findings were not touched.
+- **Left alone:** "Fully remote; not a hybrid role" is still read as not remote, because any "hybrid"
+  about the work cancels the offer. That is the documented cautious direction.
+- **Running the tests in parallel:** give each group of test files its own Postgres cluster (UTF-8) with a
+  database named exactly `jobmarket_test`. Three tests check that name, and roles are shared inside a
+  cluster. The full pre-commit script took about 70 seconds this way.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning, metro and
+  skills passes, the four new views, the sort option, doctor check 11, `src/utils/db.py`.
+- **Commits:** the N35 commit, which carries this entry.
+- **pytest:** 1040 passed, 1 skipped before; 1057 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 68. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-23: forty-fourth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

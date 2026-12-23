@@ -72,6 +72,14 @@ def test_federal_telework_boilerplate_is_not_remote(text):
         "This remote position is not available.",
         "Remote opportunities are not available for this role.",
         "Remote positions are not offered at this time.",
+        "Telecommuting is prohibited.",
+        "Remote work is unavailable for this position.",
+        "Remote positions are unavailable for this role.",
+        "No telecommuting.",
+        "No hybrid or work-from-home options.",
+        "On-site role without remote work.",
+        "No, this is not a virtual or remote position.",
+        "This is not a hybrid or a fully remote role.",
     ],
 )
 def test_a_denial_of_remote_work_is_not_remote(text):
@@ -255,3 +263,16 @@ def test_hybrid_technology_does_not_cancel_a_remote_offer(text):
 )
 def test_hybrid_work_still_is_not_remote(text):
     assert detect_remote("Data Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This remote position is unavailable to applicants outside the US.",
+        "Fully remote. No telecommuting equipment is provided.",
+        "Fully remote. Relocation assistance is unavailable.",
+        "No office, work from home.",
+    ],
+)
+def test_an_offer_beside_another_refusal_stays_remote(text):
+    assert detect_remote("Data Analyst", None, text) is True
