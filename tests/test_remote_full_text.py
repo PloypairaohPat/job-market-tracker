@@ -227,3 +227,31 @@ def test_apply_remote_full_text_and_commercial_unchanged(engine, _):
 def test_ad_hoc_label_beats_a_positive_phrase():
     text = "Telework: Ad hoc. Work from home on occasion."
     assert detect_remote("Program Analyst", None, text) is False
+
+
+# "hybrid cloud" is technology, not a work arrangement
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is a fully remote role. Experience with hybrid cloud environments.",
+        "100% remote. You will report on our hybrid-cloud platform.",
+        "Work from home. We run a hybrid multi-cloud architecture.",
+        "Fully remote. Knowledge of hybrid infrastructure is a plus.",
+    ],
+)
+def test_hybrid_technology_does_not_cancel_a_remote_offer(text):
+    assert detect_remote("Data Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Work from home two days a week. This is a hybrid position.",
+        "Hybrid cloud experience needed. Hybrid schedule with work from home on Fridays.",
+        "This is a hybrid Cloud Data Engineer role with work from home on Fridays.",
+        "Hybrid infrastructure analyst position, some work from home.",
+        "Experience with hybrid cloud environments.",
+    ],
+)
+def test_hybrid_work_still_is_not_remote(text):
+    assert detect_remote("Data Analyst", None, text) is False

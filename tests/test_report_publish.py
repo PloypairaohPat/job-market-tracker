@@ -511,3 +511,29 @@ def test_init_and_publish_on_the_demo_seed(tmp_path, monkeypatch):
         assert main([disclosure.SLUG, "--publish"]) == 1
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("text", "stale"),
+    [
+        ("between $80,000–95,000 a year", []),
+        ("$80,000–99,000", ["99,000 (in $80,000–99,000)"]),
+        ("$80,000 to 99,000", ["99,000 (in $80,000 to 99,000)"]),
+        ("$70,000-95,000", ["$70,000 (in $70,000-95,000)"]),
+        ("$80–95k", []),
+        ("$80K-99K", ["99K (in $80K-99K)"]),
+        ("$80,000–$95,000", []),
+        ("$40-45 an hour", ["45 (in $40-45)"]),
+        # not ranges
+        ("$95,000 – 1,483 postings", []),
+        ("$80,000 to 45% of them", []),
+        ("$80,000 to 200 postings", []),
+        ("$80,000-2 of them", []),
+    ],
+)
+def test_both_ends_of_a_dollar_range_are_checked(text, stale):
+    narrative = pub.Narrative({}, {}, [text])
+    rendered = "| $80,000 | $95,000 | $40 | 45.0% |"
+    assert pub.stale_numbers(narrative, rendered) == [
+        f"narrative.md line 1: {s} is not in this run" for s in stale
+    ]

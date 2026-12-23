@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-23: forty-second Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 62dedbf. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 64 commits were not in main at the start, so Tier 1 only.
+- **Finished: N30, the stale-number warning skipped the high end of a dollar range.** "$80,000–99,000"
+  was checked for $80,000 only, and "$80–95k" was read as $80, a false warning. This is the dollar half
+  of N29. "$95,000 – 1,483 postings" is still read as one figure.
+- **Finished: N31, "hybrid cloud" made a fully remote posting not remote.** Any "hybrid" in the text
+  cancelled a remote offer. "Hybrid cloud" and "hybrid infrastructure" no longer do, unless a job title
+  follows ("a hybrid Cloud Engineer role"). The rule is older than Phase 1. When in doubt the answer is
+  still not remote.
+- **Effect on data:** the next cleaning run can turn some postings remote, commercial ones included. No
+  text in the fixtures contains these phrases, so how many on real data is unknown here. The published
+  findings were not touched.
+- **Reviewed, nothing else found (read only):** the shortlist, the publish path, the cleaning, metro and
+  skills passes, the snapshot and population views, the sort option, doctor check 11,
+  `src/utils/db.py`, the README.
+- **Commits:** the N30 commit, which carries this entry.
+- **pytest:** 989 passed, 1 skipped before; 1010 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 65. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-23: forty-first Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

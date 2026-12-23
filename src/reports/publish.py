@@ -59,6 +59,12 @@ _PERCENT_RANGE = re.compile(
     re.IGNORECASE,
 )
 _DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?\b")
+# "$80,000–95,000" and "$80–95k", whose high end has no "$" of its own.
+_DOLLAR_RANGE = re.compile(
+    r"\$\s?\d[\d,]*(?:\.\d+)?\s?[kKmM]?(?P<link>\s?[-\u2013\u2014]\s?|\s?to\s)"
+    r"(?P<high>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s?(?P<suffix>[kKmM])?\b"
+    r"(?!\s?(?:%|per\s?cent\b))"
+)
 
 
 class PublishRefused(Exception):
@@ -223,11 +229,35 @@ def _dollar_value(number: str, suffix: str | None) -> float:
     return value
 
 
+def _dollar_figures(text: str) -> list[tuple[str, float]]:
+    """(as written, value) of every dollar figure in `text`, both ends of a range."""
+    ranges = {m.start(): m for m in _DOLLAR_RANGE.finditer(text)}
+    figures = []
+    for m in _DOLLARS.finditer(text):
+        shown, low = m.group(0).strip(), _dollar_value(m.group(1), m.group(2))
+        r = ranges.get(m.start())
+        if r:
+            suffix = r["suffix"]
+            high = _dollar_value(r["high"], suffix)
+            if suffix and not m.group(2) and low < 1_000:
+                low = _dollar_value(m.group(1), suffix)  # "$80–95k" starts at 80k
+            # "$95,000 – 1,483 postings" and "$80,000 to 200 postings" aren't ranges
+            looks_like_money = suffix or "," in r["high"] or r["link"].strip() == r["link"]
+            if high > low and looks_like_money:
+                whole = r[0].strip()
+                figures += [(f"{shown} (in {whole})", low)]
+                figures += [(f"{r['high']}{suffix or ''} (in {whole})", high)]
+                continue
+            low = _dollar_value(m.group(1), m.group(2))
+        figures.append((shown, low))
+    return figures
+
+
 def stale_numbers(narrative: Narrative, rendered: str) -> list[str]:
     """Narrative percentages and dollar figures that this run's render doesn't
     contain, each with its line number in narrative.md."""
     percents = {_number(m.group(1)) for m in _PERCENT.finditer(rendered)}
-    dollars = {_dollar_value(m.group(1), m.group(2)) for m in _DOLLARS.finditer(rendered)}
+    dollars = {value for _, value in _dollar_figures(rendered)}
     warnings = []
     in_comment = False
     for i, line in enumerate(narrative.raw_lines, start=1):
@@ -255,9 +285,9 @@ def stale_numbers(narrative: Narrative, rendered: str) -> list[str]:
         for m in _PERCENT.finditer(visible):
             if _number(m.group(1)) not in percents:
                 warnings.append(f"narrative.md line {i}: {m.group(0).strip()} is not in this run")
-        for m in _DOLLARS.finditer(visible):
-            if _dollar_value(m.group(1), m.group(2)) not in dollars:
-                warnings.append(f"narrative.md line {i}: {m.group(0).strip()} is not in this run")
+        for shown, value in _dollar_figures(visible):
+            if value not in dollars:
+                warnings.append(f"narrative.md line {i}: {shown} is not in this run")
     return warnings
 
 

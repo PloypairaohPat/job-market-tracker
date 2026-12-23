@@ -14,7 +14,10 @@ Signals, in precedence order (documented policy — see tests):
    eligible for remote work", "Remote work: No") is not a positive signal;
    only that phrase is ignored, so a separate offer still counts. "This
    remote position is not eligible for visa sponsorship" refuses something
-   else and stays a positive signal.
+   else and stays a positive signal. "Hybrid cloud" and "hybrid
+   infrastructure" are technology, not a work arrangement, so they are
+   not a HYBRID signal, unless a job title follows ("a hybrid Cloud
+   Engineer role").
 
 Policy: **hybrid is not remote.** This metric tracks fully-remote
 eligibility; hybrid gets its own treatment if/when a hybrid flag is
@@ -49,6 +52,15 @@ _NEGATION = re.compile(
     r"|hybrid|in[- ]office\s+required|must\s+be\s+on[- ]?site"
     r"|(?:situational|ad[- ]?hoc|episodic|occasional)\s+tele(?:work|commut)\w*"
     r"|telework\w*\s*:\s*(?:ad[- ]?hoc|situational))\b",
+    re.IGNORECASE,
+)
+
+# "hybrid cloud" as technology. Not when a job title follows within a few words:
+# "a hybrid Cloud Data Engineer role" says the role is hybrid.
+_HYBRID_TECH = re.compile(
+    r"\bhybrid[-\s]+(?:multi[-\s]?cloud|cloud|infrastructure)\b"
+    r"(?!(?:[-\s]+\w+){0,3}?[-\s]+(?:engineer|architect|analyst|developer|administrator"
+    r"|scientist|specialist|consultant|manager|positions?|roles?|jobs?)\b)",
     re.IGNORECASE,
 )
 
@@ -117,6 +129,6 @@ def detect_remote(
         return False
     desc = description or ""
     offered = _DENIED.sub(_drop_denial, desc)
-    if _POSITIVE.search(offered) and not _NEGATION.search(desc):
+    if _POSITIVE.search(offered) and not _NEGATION.search(_HYBRID_TECH.sub(" ", desc)):
         return True
     return False
