@@ -6,7 +6,9 @@ recorded in raw_responses.params and ingestion_runs.params.
 """
 
 import os
+import re
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -18,6 +20,7 @@ from src.utils.db import session_scope
 from tests.conftest import reset_schema
 from tests.pipeline_fakes import FakeAdzunaHTTP, adzuna_client
 
+ROOT = Path(__file__).resolve().parents[1]
 TEST_DB_URL = os.environ.get("TEST_DATABASE_URL", "")
 needs_db = pytest.mark.skipif(not TEST_DB_URL, reason="TEST_DATABASE_URL not set")
 
@@ -154,3 +157,30 @@ def test_smoke_script_sends_sort_by_only_when_asked(monkeypatch, capsys):
     smoke_adzuna.main(["--sort-by", "date"])
     assert sent == [{}, {"sort_by": "date"}]
     assert "sort_by='date'" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------- #
+# the server cut-over: a sort order set on the laptop must move with the
+# daily run, or the snapshots change sample on the cut-over day unnoticed
+
+CONFIG_NAME = re.compile(r"\"((?:ADZUNA|USAJOBS)_[A-Z_]+)\"")
+
+
+@pytest.mark.parametrize("template", [".env.example", "deploy/.env.example"])
+def test_env_templates_list_every_source_setting(template):
+    config = (ROOT / "src/utils/config.py").read_text(encoding="utf-8")
+    text = (ROOT / template).read_text(encoding="utf-8")
+    listed = set(re.findall(r"^(?:# )?([A-Z_]+)=", text, re.MULTILINE))
+    names = set(CONFIG_NAME.findall(config))
+    assert "ADZUNA_SORT_BY" in names
+    assert names <= listed, f"{template} lacks {sorted(names - listed)}"
+    # listed, but off: a copied template must not change the requests
+    assert re.search(r"^ADZUNA_SORT_BY=", text, re.MULTILINE) is None
+
+
+def test_the_cut_over_step_carries_the_sort_order():
+    text = (ROOT / "docs/deploy.md").read_text(encoding="utf-8")
+    start = text.index("**3. Turn the server's daily run on.**")
+    step = text[start : text.index("**4. The next day,**", start)]
+    assert "ADZUNA_SORT_BY" in step
+    assert step.index("ADZUNA_SORT_BY") < step.index("systemctl enable")

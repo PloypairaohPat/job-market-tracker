@@ -2,6 +2,31 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-22: fortieth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 690f9d4. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 62 commits were not in main at the start, so Tier 1 only.
+- **Finished: N27, the server cut-over dropped the Adzuna sort order.** D2 added `ADZUNA_SORT_BY` to the
+  laptop's `.env.example` only. The cut-over step in `docs/deploy.md` names the variables to copy to the
+  server and left it out, so an owner who had turned it on would have gone back to the API's default
+  order on the cut-over day. The guide and `deploy/.env.example` now name it, and the rollback step says
+  to check it. No code changed, and the setting stays off by default.
+- **Also fixed:** the guide's last cut-over step pointed at a README line that C1 removed. It now points
+  at the "Dashboards" section.
+- **Reviewed, nothing else found (read only):** the shortlist, the publish path, the cleaning and skills
+  passes, the three snapshot views, doctor check 11, `src/utils/db.py`, `docs/time-series-readiness.md`,
+  the README.
+- **Commits:** the N27 commit, which carries this entry.
+- **pytest:** 979 passed, 1 skipped before; 982 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 63. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: thirty-ninth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

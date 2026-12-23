@@ -248,7 +248,7 @@ deploy/import_db.sh ~/jobmarket_<stamp>.dump  # add --force if you rehearsed
 
 **All four lines must match the export.** If they don't, stop here and [roll back](#10-rolling-back-to-the-laptop). Nothing is lost: the laptop still has everything.
 
-**3. Turn the server's daily run on.** Copy `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `USAJOBS_API_KEY` and `USAJOBS_USER_AGENT_EMAIL` from the laptop's `.env` (open it in Notepad) into the server's `.env` with `nano .env`. Then:
+**3. Turn the server's daily run on.** Copy `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `USAJOBS_API_KEY` and `USAJOBS_USER_AGENT_EMAIL` from the laptop's `.env` (open it in Notepad) into the server's `.env` with `nano .env`. If the laptop's `.env` sets `ADZUNA_SORT_BY`, copy that line too: without it the server searches in a different order, and the snapshots before and after the cut-over are different samples ([daily-operation.md](daily-operation.md), "Adzuna sort order"). Then:
 
 ```bash
 sudo systemctl enable --now jobmarket-daily.timer
@@ -285,7 +285,7 @@ Delete the dump from the laptop (`$HOME\jobmarket-export`) and the server (`rm ~
 make prod-provision ARGS=--public-links
 ```
 
-It prints one `https://jobs.example.com/public/dashboard/...` link per public dashboard. **Visa outlook** never gets one (it's your job search). Open each link in a private browser window to check it works without logging in. Put the Ingestion health or Market overview link in the README's "Findings so far" line.
+It prints one `https://jobs.example.com/public/dashboard/...` link per public dashboard. **Visa outlook** never gets one (it's your job search). Open each link in a private browser window to check it works without logging in. Put the Ingestion health or Market overview link in the README's "Dashboards" section.
 
 ## 10. Rolling back to the laptop
 
@@ -321,7 +321,7 @@ If the server fails after the cut-over, the laptop can take over again. Use the 
 
    If the server is gone and its backups with it, skip this step. The laptop still has everything up to the export; only the days since then are lost.
 
-3. **Re-register the laptop task:**
+3. **Re-register the laptop task.** First check that `ADZUNA_SORT_BY` in the laptop's `.env` is what the server used (or unset, if the server's was):
 
    ```powershell
    .\scripts\windows\register_daily_task.ps1
