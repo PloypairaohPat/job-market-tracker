@@ -2,6 +2,30 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-23: forty-first Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 5ccdbef. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 63 commits were not in main at the start, so Tier 1 only.
+- **Finished: N28, posting text could run as a formula in the shortlist's CSV.** Titles, employers and
+  places come from the APIs and were written as they came. Excel executes a cell that starts with `=`,
+  and shows an error for an employer called "@name". Such a cell now starts with an apostrophe. Not
+  reproduced in Excel itself, which this VM does not have. The Markdown file is unchanged.
+- **Finished: N29, the stale-number warning skipped the low end of a percentage range.** "40–45%" was
+  checked for 45 only. "1,200%" was read as 200%, a false warning. Both are fixed.
+- **Reviewed, nothing else found (read only):** the rest of the shortlist and the publish path, the
+  cleaning and skills passes, the three snapshot views, the sort option, doctor check 11,
+  `src/utils/db.py`. The four reports were rendered on the demo database.
+- **Commits:** the N28 commit, which carries this entry.
+- **pytest:** 982 passed, 1 skipped before; 989 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 64. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-22: fortieth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

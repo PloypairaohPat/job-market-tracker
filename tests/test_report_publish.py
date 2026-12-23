@@ -270,6 +270,22 @@ def test_a_percentage_written_in_words_is_checked_too():
     ]
 
 
+def test_both_ends_of_a_percentage_range_are_checked():
+    lines = [
+        "40–45%, 41-45 %, 42 to 45 percent",
+        "45.0–47%",
+        "from 2025 to 45%",  # a year, not a percentage
+        "1,200%",
+    ]
+    narrative = pub.Narrative({}, {}, lines)
+    assert pub.stale_numbers(narrative, "| 45.0% | 1,200.0% |") == [
+        "narrative.md line 1: 40 (in 40–45%) is not in this run",
+        "narrative.md line 1: 41 (in 41-45 %) is not in this run",
+        "narrative.md line 1: 42 (in 42 to 45 percent) is not in this run",
+        "narrative.md line 2: 47% is not in this run",
+    ]
+
+
 def test_a_second_publish_is_not_stamped_dirty_by_the_first(tmp_path, monkeypatch):
     """The first publish edits README.md and docs/reports/; publishing again after
     fixing the narrative must not mark the stamp's commit "-dirty" for that."""

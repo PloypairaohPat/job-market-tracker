@@ -48,7 +48,16 @@ PUBLISH_OUTPUTS = ("docs/reports", "README.md")
 
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _PLACEHOLDER_BLOCK = re.compile(rf"^> \*\*\[{PLACEHOLDER_MARK}: (?P<section>[^\]]+)\]\*\*")
-_PERCENT = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s?(?:%|per\s?cent\b)", re.IGNORECASE)
+_PERCENT = re.compile(
+    r"(?<![\w.])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s?(?:%|per\s?cent\b)", re.IGNORECASE
+)
+# The low end of "40–45%", which has no sign of its own. Three digits at most, so
+# "from 2025 to 45%" isn't read as a range.
+_PERCENT_RANGE = re.compile(
+    r"(?<![\w.,])(\d{1,3}(?:\.\d+)?)\s?(?:[-\u2013\u2014]|to\b)\s?"
+    r"\d+(?:\.\d+)?\s?(?:%|per\s?cent\b)",
+    re.IGNORECASE,
+)
 _DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?\b")
 
 
@@ -203,8 +212,12 @@ def merge(rendered: str, narrative: Narrative, slug: str) -> str:
     return text
 
 
+def _number(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
 def _dollar_value(number: str, suffix: str | None) -> float:
-    value = float(number.replace(",", ""))
+    value = _number(number)
     if suffix:
         value *= 1_000 if suffix.lower() == "k" else 1_000_000
     return value
@@ -213,7 +226,7 @@ def _dollar_value(number: str, suffix: str | None) -> float:
 def stale_numbers(narrative: Narrative, rendered: str) -> list[str]:
     """Narrative percentages and dollar figures that this run's render doesn't
     contain, each with its line number in narrative.md."""
-    percents = {float(m.group(1)) for m in _PERCENT.finditer(rendered)}
+    percents = {_number(m.group(1)) for m in _PERCENT.finditer(rendered)}
     dollars = {_dollar_value(m.group(1), m.group(2)) for m in _DOLLARS.finditer(rendered)}
     warnings = []
     in_comment = False
@@ -234,8 +247,13 @@ def stale_numbers(narrative: Narrative, rendered: str) -> list[str]:
                     visible, rest = visible + rest, ""
                 else:
                     visible, rest, in_comment = visible + rest[:start], rest[start + 4 :], True
-        for m in _PERCENT.finditer(visible):
+        for m in _PERCENT_RANGE.finditer(visible):
             if float(m.group(1)) not in percents:
+                warnings.append(
+                    f"narrative.md line {i}: {m.group(1)} (in {m.group(0)}) is not in this run"
+                )
+        for m in _PERCENT.finditer(visible):
+            if _number(m.group(1)) not in percents:
                 warnings.append(f"narrative.md line {i}: {m.group(0).strip()} is not in this run")
         for m in _DOLLARS.finditer(visible):
             if _dollar_value(m.group(1), m.group(2)) not in dollars:

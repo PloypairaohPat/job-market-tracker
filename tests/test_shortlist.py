@@ -276,6 +276,19 @@ def test_csv_is_marked_as_utf8_so_excel_reads_the_salary_dash(tmp_path):
     assert entry["salary"].startswith("$70,000–$90,000")
 
 
+@pytest.mark.parametrize("lead", ["=", "+", "-", "@", "\t=", " ="])
+def test_csv_text_from_a_posting_is_never_a_formula(tmp_path, lead):
+    # Excel runs a cell that starts like this; titles and employers come from the APIs
+    path = tmp_path / "x.csv"
+    text = f"{lead}1+1"
+    sl.write_csv(sl.collapse([row(title=text, employer=text, city=text)]), path)
+    (entry,) = csv.DictReader(path.open(encoding="utf-8-sig", newline=""))
+    assert entry["title"] == entry["employer"] == f"'{text}"
+    assert entry["locations"].startswith(f"'{text}")
+    assert entry["postings"] == "1"  # ordinary cells are unchanged
+    assert entry["link"] == "https://example.invalid/1"
+
+
 # --------------------------------------------------------------------- #
 # the output directory
 

@@ -417,6 +417,13 @@ CSV_COLUMNS = (
 )
 
 
+def _csv_text(value: str) -> str:
+    """`value`, with a leading apostrophe when a spreadsheet would run it as a
+    formula. Titles, employers and places are other people's text: an employer
+    called "@name" shows as an error in Excel, and "=..." is executed."""
+    return f"'{value}" if value.lstrip()[:1] in ("=", "+", "-", "@") else value
+
+
 def write_csv(entries: list[Entry], path: Path) -> None:
     # utf-8-sig: without the mark, Excel on Windows reads the file as cp1252 and
     # garbles the dash in every salary range
@@ -424,22 +431,20 @@ def write_csv(entries: list[Entry], path: Path) -> None:
         writer = csv.writer(fh)
         writer.writerow(CSV_COLUMNS)
         for e in entries:
-            writer.writerow(
-                [
-                    e.title,
-                    e.employer,
-                    "; ".join(e.locations),
-                    e.link,
-                    e.salary,
-                    e.salary_basis,
-                    ", ".join(e.skills),
-                    e.visa_bucket,
-                    e.seniority,
-                    e.first_seen,
-                    ", ".join(e.sources),
-                    e.postings,
-                ]
-            )
+            cells = [
+                e.title,
+                e.employer,
+                "; ".join(e.locations),
+                e.link,
+                e.salary,
+                e.salary_basis,
+                ", ".join(e.skills),
+                e.visa_bucket,
+                e.seniority,
+                e.first_seen,
+                ", ".join(e.sources),
+            ]
+            writer.writerow([*map(_csv_text, cells), e.postings])
 
 
 GitRunner = Callable[[list[str], Path], tuple[int, str]]
