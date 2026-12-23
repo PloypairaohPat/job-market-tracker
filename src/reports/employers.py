@@ -37,6 +37,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.cleaning.company_normalizer import rule_key
 from src.reports.charts import grouped_barh
 from src.reports.guardrails import Count, GuardrailError, Rate, Stat
 from src.reports.lca_guardrails import (
@@ -860,6 +861,34 @@ _SPONSORSHIP_WORDS = re.compile(
 )
 
 
+# Punctuation (as company_normalizer drops it) and Markdown emphasis, plus the
+# line breaks of a hard-wrapped paragraph: none of it makes a name another name.
+_NAME_NOISE = re.compile(r"[\s.,'\u2019\"*_`]+")
+
+
+def employers_beside_sponsorship(paragraph: str, names: list[str]) -> list[str]:
+    """The `names` a paragraph about sponsorship contains; [] for any other paragraph.
+
+    A name counts as the tables print it ("Acme, Inc.", any case) and without
+    its legal suffix or leading "The" ("Acme"). The short form must start with
+    a capital or a digit, so "a target" isn't Target Corporation.
+    """
+    if not _SPONSORSHIP_WORDS.search(paragraph):
+        return []
+    text = _NAME_NOISE.sub(" ", paragraph)
+    named = []
+    for name in names:
+        full, short = _NAME_NOISE.sub(" ", name).strip(), rule_key(name)
+        in_full = full and re.search(rf"(?<!\w){re.escape(full)}(?!\w)", text, re.I)
+        in_short = short and any(
+            not m[0][0].islower()
+            for m in re.finditer(rf"(?<!\w){re.escape(short)}(?!\w)", text, re.I)
+        )
+        if in_full or in_short:
+            named.append(name)
+    return named
+
+
 def check_published(data: EmployersReport, sections: dict[str, str], text: str) -> None:
     """The rendered text guardrails, run again over the merged narrative, plus
     the privacy rule for narrative text: a paragraph that talks about
@@ -869,11 +898,7 @@ def check_published(data: EmployersReport, sections: dict[str, str], text: str) 
     names = sorted({e.name for h in data.hiring.values() for e in h.top if e.name}, key=len)
     for section, body in sections.items():
         for paragraph in re.split(r"\n\s*\n", body):
-            if not _SPONSORSHIP_WORDS.search(paragraph):
-                continue
-            named = [
-                n for n in names if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", paragraph, re.I)
-            ]
+            named = employers_beside_sponsorship(paragraph, names)
             if named:
                 raise GuardrailError(
                     f"narrative section {section!r} names {named} in a paragraph about "

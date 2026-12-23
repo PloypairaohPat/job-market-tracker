@@ -2,6 +2,31 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-23: forty-third Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** dd666a1. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 65 commits were not in main at the start, so Tier 1 only.
+- **Finished: N32, a Report 3 narrative could name an employer beside sponsorship.** `--publish` refuses
+  that, but it looked for the exact name the tables print. "Acme has filed LCAs" passed when the tables
+  say "Acme, Inc.", and so did a name split over two lines, in `_italics_`, or typed with a curly
+  apostrophe. All are refused now. The name without its suffix must start with a capital, so the word
+  "target" isn't Target Corporation. "Most employers don’t sponsor" with a curly apostrophe also
+  passed the wording rule, and no longer does.
+- **Limit:** an abbreviation or nickname the tables don't show is still not recognised.
+- **Reviewed, nothing else found (read only):** the rest of the publish path, the shortlist, the cleaning
+  and skills passes, the snapshot and population views, the sort option, doctor check 11,
+  `src/utils/db.py`, `docs/time-series-readiness.md`.
+- **Commits:** the N32 commit, which carries this entry.
+- **pytest:** 1010 passed, 1 skipped before; 1021 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 66. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-23: forty-second Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

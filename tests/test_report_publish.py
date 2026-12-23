@@ -353,6 +353,8 @@ def test_report3_publishes_a_narrative_that_names_employers_only_for_hiring(tmp_
         "FAKE Alpha has filed many H-1B LCAs.",
         "fake alpha sponsors visas.",
         "Of the top employers, FAKE Agency A has a certified filing.",
+        "Among the filers in this run is FAKE\nAlpha, by sponsorship record.",
+        "The largest filer is _FAKE Alpha_.  It sponsors visas.",
     ],
 )
 def test_report3_refuses_an_employer_named_in_a_sponsorship_paragraph(tmp_path, paragraph):
@@ -361,8 +363,29 @@ def test_report3_refuses_an_employer_named_in_a_sponsorship_paragraph(tmp_path, 
         pub.publish(employers.SLUG, emp_reader(), tmp_path, None)
 
 
-def test_report3_narrative_still_meets_the_sponsorship_wording_rule(tmp_path):
-    claim = "Most employers don't sponsor."
+@pytest.mark.parametrize(
+    ("paragraph", "refused"),
+    [
+        ("Zeta Analytics has filed LCAs.", True),  # the tables say "Zeta Analytics, Inc."
+        ("Zeta Analytics, Inc. has filed LCAs.", True),
+        ("Moe\u2019s sponsors visas.", True),  # a typographic apostrophe
+        ("Moe's sponsors visas.", True),
+        ("Orbit has filed LCAs.", True),
+        ("Filings orbit around a few employers.", False),  # the word, not "Orbit Corp"
+        ("Zeta Analytics posts the most roles.", False),  # nothing about sponsorship
+        ("Zetas file LCAs.", False),
+    ],
+)
+def test_report3_knows_an_employer_without_its_legal_suffix(paragraph, refused):
+    names = ["Zeta Analytics, Inc.", "Moe's", "Orbit Corp"]
+    found = employers.employers_beside_sponsorship(paragraph, names)
+    assert bool(found) is refused
+
+
+@pytest.mark.parametrize(
+    "claim", ["Most employers don't sponsor.", "Most employers don\u2019t sponsor."]
+)
+def test_report3_narrative_still_meets_the_sponsorship_wording_rule(tmp_path, claim):
     write_narrative(tmp_path, employers.SLUG, dict(EMP_GOOD, **{"What it means": claim}))
     with pytest.raises(GuardrailError, match="can't support"):
         pub.publish(employers.SLUG, emp_reader(), tmp_path, None)

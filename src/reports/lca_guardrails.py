@@ -89,7 +89,8 @@ _HIRE_OR_APPROVAL = re.compile(
     r"\b(hires?|hired|hiring|approv\w*|granted|issued|visas)\b", re.IGNORECASE
 )
 _NEGATIVE_CLAIMS = re.compile(
-    r"\b(?:does\s+not|doesn't|do\s+not|don't|never|won't|will\s+never)\s+(?:sponsor|file)\w*"
+    r"\b(?:does\s+not|doesn['\u2019]t|do\s+not|don['\u2019]t|never|won['\u2019]t|will\s+never)"
+    r"\s+(?:sponsor|file)\w*"
     r"|\bnon-?sponsor\w*"
     r"|\bno\s+sponsorship\s+history\b"
     r"|\b(?:H-1B|LCA)s?\s+(?:hires|approvals)\b",
