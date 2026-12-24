@@ -276,3 +276,65 @@ def test_hybrid_work_still_is_not_remote(text):
 )
 def test_an_offer_beside_another_refusal_stays_remote(text):
     assert detect_remote("Data Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Work from home 2 days a week.",
+        "Work from home up to two days per week.",
+        "WFH (3 days/week).",
+        "Telecommuting 1-2 days each week after training.",
+        "Remote work is available up to 2 days a week.",
+        "You can work from home once a week.",
+        "Three days in the office, two days work from home.",
+        "2 days a week WFH.",
+        "Occasional work from home.",
+        "Occasional remote work with approval.",
+        "Telecommuting may be available occasionally.",
+    ],
+)
+def test_part_of_the_week_at_home_is_hybrid_not_remote(text):
+    assert detect_remote("Data Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Work from home 5 days a week.",
+        "Work from home. 2 days a week of paid training for the first month.",
+        "Fully remote, part-time: 3 days a week.",
+        "Remote position, 4 days per week.",
+        "Fully remote. You will travel 2 days a month.",
+        "Work from home. Occasionally you will visit a client.",
+    ],
+)
+def test_days_that_do_not_limit_the_remote_offer_leave_it_remote(text):
+    assert detect_remote("Data Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We are unable to offer remote work.",
+        "We are not able to support remote work.",
+        "There is no option to work from home.",
+        "There is no option for remote work.",
+        "This is an onsite role; remote work will not be considered.",
+        "We are unable to offer a remote position for this team.",
+    ],
+)
+def test_more_ways_of_refusing_remote_work(text):
+    assert detect_remote("Data Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Fully remote. We are unable to sponsor visas.",
+        "This remote position will not be considered for visa sponsorship.",
+        "There is no option to relocate; you work from home.",
+    ],
+)
+def test_other_refusals_in_the_same_words_leave_the_offer(text):
+    assert detect_remote("Data Analyst", None, text) is True

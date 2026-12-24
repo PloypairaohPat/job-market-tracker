@@ -2,6 +2,36 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-23: forty-sixth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** b386a3b. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 68 commits were not in main at the start, so Tier 1 only.
+- **Finished: N37, part of the week at home was flagged remote.** The policy is that hybrid is not
+  remote, but "work from home 2 days a week" counted as remote unless the posting also said "hybrid".
+  One to four days a week, "once a week" and "occasional" now count as hybrid. "Work from home 5 days a
+  week" and "Remote position, 3 days a week" (a part-time job) stay remote.
+- **Finished: N38, three more ways of refusing remote work.** "Unable to offer remote work", "no option
+  to work from home" and "remote work will not be considered" were flagged remote.
+- **Effect on data:** the next cleaning run can turn some postings not remote, commercial ones included.
+  How many on real data is unknown here. The published findings were not touched.
+- **Left alone:** "Fully remote. No on-site required" is still read as not remote, because "on-site
+  required" cancels the offer whatever comes before it. That is the documented cautious direction.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile,
+  `--publish` (refused, as it should be) and doctor.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning, metro and skills passes, the snapshot views, the sort option, doctor
+  check 11, `src/utils/db.py`, the README, `docs/time-series-readiness.md`.
+- **Commits:** the N37 commit, which carries this entry.
+- **pytest:** 1057 passed, 1 skipped before; 1083 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 69. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open.
+
 ## 2026-12-23: forty-fifth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
