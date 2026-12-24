@@ -45,6 +45,6 @@ The population is the analysis population: every commercial (Adzuna) posting and
 
 - **One entry per employer and normalized title.** Reposts of the same role (several cities, or the same job posted again) are collapsed: the entry lists every location and the number of postings, and its link, salary and first-seen date come from the newest posting. Entries are newest first.
 - **Salary** always carries its basis: employer-disclosed, or Adzuna's estimate, plus any quality flag.
-- **Skills** are the matches at confidence >= 0.8 across the collapsed postings. Commercial descriptions are truncated by the API, so a missing skill may have been cut off; the file says this once at the top.
+- **Skills** are the matches at confidence >= 0.8 across the collapsed postings. Commercial descriptions are truncated by the API, so a missing skill may have been cut off; the file says this once at the top, also when a skill filter leaves no commercial posting.
 - **Visa outlook** is the bucket from `v_job_visa_outlook`. When collapsed postings differ, every bucket is listed.
 - On a database whose name contains `demo` or `test` the file says "Synthetic demo data, not real postings."

@@ -380,7 +380,8 @@ def render_markdown(
         "into one entry per employer and title, newest first.",
         "",
     ]
-    if any("adzuna" in e.sources for e in entries):
+    # with a skill filter the caveat matters most when no commercial posting is left
+    if profile.skills_any or profile.skills_all or any("adzuna" in e.sources for e in entries):
         lines += [f"> {TRUNCATION_CAVEAT}", ""]
     lines += [f"{len(entries)} entr{'y' if len(entries) == 1 else 'ies'}.", ""]
     for e in entries:

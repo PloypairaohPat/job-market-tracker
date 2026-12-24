@@ -267,6 +267,18 @@ def test_markdown_and_csv_for_entries_and_for_an_empty_result(tmp_path):
     assert list(csv.reader(path.open(encoding="utf-8-sig"))) == [list(sl.CSV_COLUMNS)]
 
 
+@pytest.mark.parametrize("option", ["skills_any", "skills_all"])
+def test_a_skill_filter_carries_the_caveat_when_no_commercial_posting_is_left(option):
+    # the filter may be what dropped them, because their text was cut off
+    profile = Profile(**{option: ("SQL",)})
+    federal = sl.collapse([row(source="usajobs", skills=["SQL"])])
+    for entries in ([], federal):
+        md = sl.render_markdown(entries, profile, NOW, "127.0.0.1/jobmarket_test", False)
+        assert md.count(sl.TRUNCATION_CAVEAT) == 1
+    md = sl.render_markdown(federal, Profile(), NOW, "127.0.0.1/jobmarket_test", False)
+    assert sl.TRUNCATION_CAVEAT not in md
+
+
 def test_csv_is_marked_as_utf8_so_excel_reads_the_salary_dash(tmp_path):
     path = tmp_path / "x.csv"
     sl.write_csv(sl.collapse([row(salary_min=70000, salary_max=90000)]), path)
