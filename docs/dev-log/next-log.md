@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-24: forty-eighth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** d44a8a9. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 70 commits were not in main at the start, so Tier 1 only.
+- **Finished: N40, the visa step's memory grew with history.** This was introduced by E2 in Phase 1; main
+  doesn't have it. To avoid one query per job, E2 loaded every raw USAJobs page a batch refers to at once,
+  at about 1.5 MB a page. Jobs that have left the search keep pointing at old pages, so the number rises
+  with every day collected. Postgres now picks out the key requirements and returns only those. Reading
+  300 copies of the fixture page peaked at 59 MB instead of 518 MB, and took 0.8 s instead of 1.9 s.
+- **Effect on data:** none. The reference-equality test passes, and the query count is unchanged.
+- **Added: N41 (open), doctor check 11 slows down with history.** Slow, not wrong, so not built under the
+  brake.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile,
+  `--publish` (refused, as it should be) and doctor. The text checks in acceptance criteria 3 and 9 pass.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the skills and job-level
+  cleaning passes, the three snapshot views, doctor check 11.
+- **Commits:** the N40 commit, which carries this entry.
+- **pytest:** 1106 passed, 1 skipped before; 1108 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 71. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. Don't add more remote wordings without evidence from real postings. Looking at how each
+step behaves after months of history found a real defect; more invented sentences had stopped doing so.
+
 ## 2026-12-24: forty-seventh Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

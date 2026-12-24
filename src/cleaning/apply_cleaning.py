@@ -27,7 +27,21 @@ import logging
 from dataclasses import asdict
 from pathlib import Path
 
-from sqlalchemy import Integer, cast, column, delete, func, insert, select, update, values
+from sqlalchemy import (
+    Integer,
+    Text,
+    bindparam,
+    cast,
+    column,
+    delete,
+    func,
+    insert,
+    select,
+    text,
+    update,
+    values,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
 from src.cleaning.company_normalizer import find_merge_candidates, normalize_company_name
@@ -37,7 +51,7 @@ from src.cleaning.salary_quality import assess_salary_quality
 from src.cleaning.scope_classifier import classify_scope
 from src.cleaning.seniority import classify_seniority
 from src.cleaning.skill_extractor import SkillExtractor
-from src.models import Company, Job, JobVisaSignal, Location, RawResponse
+from src.models import Company, Job, JobVisaSignal, Location
 from src.utils.db import session_scope
 from src.visa.posting_signals import classify_posting
 
@@ -214,25 +228,42 @@ def apply_scope(session: Session) -> dict[str, int]:
 VISA_BATCH_SIZE = 2000
 
 
+# Only the two fields the step needs leave the database. A stored page is over a
+# megabyte once parsed and a batch can refer to hundreds, so reading whole
+# responses would take more memory with every day of history.
+_KEY_REQUIREMENTS_SQL = (
+    text(
+        """
+        SELECT r.id AS raw_id,
+               item.value->>'MatchedObjectId' AS external_id,
+               item.value #> '{MatchedObjectDescriptor,UserArea,Details,KeyRequirements}'
+                   AS key_requirements
+        FROM raw_responses r
+        CROSS JOIN LATERAL jsonb_array_elements(
+            CASE jsonb_typeof(r.response #> '{SearchResult,SearchResultItems}')
+                WHEN 'array' THEN r.response #> '{SearchResult,SearchResultItems}'
+                ELSE '[]'::jsonb
+            END
+        ) WITH ORDINALITY AS item(value, position)
+        WHERE r.id IN :raw_ids
+        ORDER BY r.id, item.position
+        """
+    )
+    .bindparams(bindparam("raw_ids", expanding=True))
+    .columns(raw_id=Integer, external_id=Text, key_requirements=JSONB)
+)
+
+
 def _key_requirements_by_page(session: Session, raw_ids: set[int]) -> dict[int, dict]:
     """{raw_response_id: {MatchedObjectId: KeyRequirements}} for USAJobs pages,
     read in one query. A page that no longer exists maps to {}."""
     found: dict[int, dict] = {raw_id: {} for raw_id in raw_ids}
     if not raw_ids:
         return found
-    for raw_id, response in session.execute(
-        select(RawResponse.id, RawResponse.response).where(RawResponse.id.in_(sorted(raw_ids)))
+    for raw_id, external_id, key_requirements in session.execute(
+        _KEY_REQUIREMENTS_SQL, {"raw_ids": sorted(raw_ids)}
     ):
-        items = (response or {}).get("SearchResult", {}).get("SearchResultItems", [])
-        found[raw_id] = {
-            str(item.get("MatchedObjectId")): (
-                (item.get("MatchedObjectDescriptor") or {})
-                .get("UserArea", {})
-                .get("Details", {})
-                .get("KeyRequirements")
-            )
-            for item in items
-        }
+        found[raw_id][external_id] = key_requirements
     return found
 
 

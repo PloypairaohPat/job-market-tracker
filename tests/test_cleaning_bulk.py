@@ -184,6 +184,69 @@ def test_visa_reads_raw_pages_once_per_batch_not_per_job(engine, monkeypatch):
         assert conn.execute(text("select count(*) from job_visa_signals")).scalar() == 10
 
 
+def test_visa_does_not_load_whole_raw_pages(engine):
+    """Jobs refer to more old pages with every day of history. Only the key
+    requirements may come back, not the megabytes stored around them."""
+    import tracemalloc
+
+    page = add_raw_page(engine, [("big", ["U.S. Citizenship is required."])])
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "update raw_responses set response = "
+                "response || jsonb_build_object('Other', repeat('x', 1000000)) where id = :p"
+            ),
+            {"p": page},
+        )
+        conn.execute(
+            text(
+                "insert into raw_responses (source, endpoint, params, response) "
+                "select source, endpoint, params, response from raw_responses, "
+                "generate_series(1, 9)"
+            )
+        )
+        ids = set(conn.execute(text("select id from raw_responses")).scalars())
+    with session_scope(TEST_DB_URL) as s:
+        apply_cleaning._key_requirements_by_page(s, {page})  # warm the connection
+        tracemalloc.start()
+        try:
+            found = apply_cleaning._key_requirements_by_page(s, ids)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+    assert found == {i: {"big": ["U.S. Citizenship is required."]} for i in ids}
+    assert peak < 1_000_000  # ten pages of a megabyte each
+
+
+def test_visa_key_requirements_tolerate_odd_pages(engine):
+    good = add_raw_page(engine, [("a", ["first"]), ("b", []), ("a", ["last wins"])])
+    with engine.begin() as conn:
+        odd = [
+            conn.execute(
+                text(
+                    "insert into raw_responses (source, endpoint, params, response) "
+                    "values ('usajobs', 'search', '{}', cast(:r as jsonb)) returning id"
+                ),
+                {"r": raw},
+            ).scalar_one()
+            for raw in (
+                "{}",
+                '{"SearchResult": {"SearchResultItems": []}}',
+                '{"SearchResult": {"SearchResultItems": [{"MatchedObjectId": "c"}]}}',
+            )
+        ]
+    missing = max(odd) + 100
+    with session_scope(TEST_DB_URL) as s:
+        found = apply_cleaning._key_requirements_by_page(s, {good, *odd, missing})
+    assert found == {
+        good: {"a": ["last wins"], "b": []},
+        odd[0]: {},
+        odd[1]: {},
+        odd[2]: {"c": None},
+        missing: {},
+    }
+
+
 # --------------------------------------------------------------------- #
 # E3 skills
 
