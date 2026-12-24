@@ -27,8 +27,8 @@ which is why Phase 1 called this number a floor. The same goes for
 federal situational / ad-hoc telework ("Telework: Ad hoc", "situational
 telecommuting"): occasional telework is not fully remote, so those
 phrases count as NEGATION. Part of the week at home is hybrid whatever the
-posting calls it, so "work from home 2 days a week" and "occasional work
-from home" count as NEGATION too.
+posting calls it, so "work from home 2 days a week", "work from home on
+Fridays" and "occasional work from home" count as NEGATION too.
 
 `description` here is the fullest text available: `apply_remote` passes
 `description_full` when present (USAJobs, where telework text lives in
@@ -72,14 +72,20 @@ _HYBRID_TECH = re.compile(
 # "remote position, 3 days a week" is a part-time job, so neither is listed.
 _AT_HOME = r"(?:remote\s+work|telecommut\w+|work[-\s]from[-\s]home|wfh)"
 _SOME_DAYS = r"(?:(?:[1-4]|one|two|three|four)[-\s]+days?)"
-_A_WEEK = r"(?:\s*/\s*|\s+(?:a|per|each|every)\s+)week"
-_AVAILABLE = r"(?:\s+(?:is|are|may\s+be)\s+(?:available|offered|permitted|allowed|possible))?"
+_A_WEEK = r"(?:(?:\s*/\s*|\s+(?:a|per|each|every)\s+)week|\s+weekly)"
+_AVAILABLE = (
+    r"(?:\s+options?)?(?:\s+(?:(?:is|are|may\s+be)\s+)?"
+    r"(?:available|offered|permitted|allowed|possible))?"
+)
+# "on Fridays", but not "on Mondays through Fridays", which is the whole week
+_ON_FRIDAYS = r"on\s+(?:mon|tues|wednes|thurs|fri)days\b(?!\s*(?:-|\u2013|to\b|through\b|thru\b))"
 _PART_TIME_AT_HOME = re.compile(
     rf"\b{_AT_HOME}{_AVAILABLE}\s+\(?(?:(?:up\s+to|for|at\s+least|about)\s+)?"
     r"(?:(?:[1-4]|one|two|three)\s*(?:-|\u2013|to|or)\s*)?"
     rf"(?:{_SOME_DAYS}{_A_WEEK}|(?:once|twice){_A_WEEK})\b"
+    rf"|\b{_AT_HOME}{_AVAILABLE}\s+{_ON_FRIDAYS}"
     rf"|\b{_SOME_DAYS}(?:{_A_WEEK})?\s+(?:of\s+)?{_AT_HOME}\b"
-    rf"|\boccasional(?:ly)?\s+{_AT_HOME}\b|\b{_AT_HOME}{_AVAILABLE}\s+occasionally\b",
+    rf"|\boccasional(?:ly)?\s+{_AT_HOME}\b|\b{_AT_HOME}{_AVAILABLE}\s+(?:occasionally|on\s+occasion)\b",
     re.IGNORECASE,
 )
 
@@ -99,7 +105,7 @@ _REFUSED = (
 _DENIED = re.compile(
     r"(?:(?:\bnot|n['\u2019]t|\bunable)\s+"
     r"(?:(?:able|currently|be|being|considered|designated|eligible|authorized|approved|suitable"
-    r"|available|open|offer|allow|permit|support|provide|for|as|to|an?|any|virtual|hybrid|or)\s+)*"
+    r"|available|open|offer|allow|permit|support|provide|have|for|as|to|an?|any|virtual|hybrid|or)\s+)*"
     r"|\b(?:no|without)\s+"
     r"(?:(?:an?\s+)?(?:option|opportunity|ability|possibility)\s+(?:to|for|of)\s+)?"
     r"(?:(?:an?|any|virtual|hybrid|or)\s+)*"
@@ -109,8 +115,9 @@ _DENIED = re.compile(
     r"|\s+(?:cannot|can['\u2019]t|won['\u2019]t)|\s+not|\s*:\s*not)"
     rf"\s+(?:currently\s+)?(?:be\s+)?{_REFUSED}\b"
     rf"|\b{_PHRASES}\s+(?:is|are)\s+(?:currently\s+)?(?:unavailable|prohibited)\b"
-    # "Remote work: No", but not "Work from home: no experience needed"
-    rf"|\b{_PHRASES}\s*:\s*(?:no|none|n/a)(?=\s*(?:[.;,)\n]|$))"
+    # "Remote work: No" and "Remote work eligible: No", but not "Work from home:
+    # no experience needed"
+    rf"|\b{_PHRASES}(?:\s+(?:options?|arrangements?|eligibility|{_REFUSED}))?\s*:\s*(?:no|none|n/a)(?=\s*(?:[.;,)\n]|$))"
     rf"|{_NON_REMOTE}",
     re.IGNORECASE,
 )

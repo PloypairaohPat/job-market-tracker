@@ -338,3 +338,62 @@ def test_more_ways_of_refusing_remote_work(text):
 )
 def test_other_refusals_in_the_same_words_leave_the_offer(text):
     assert detect_remote("Data Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Remote work eligible: No",
+        "Remote work eligibility: No.",
+        "Telecommuting allowed: No",
+        "Remote work options: None",
+        "We don't have remote work.",
+        "We do not have work from home options.",
+    ],
+)
+def test_a_labelled_or_plain_no_is_a_denial(text):
+    assert detect_remote("Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Remote work eligible: Yes",
+        "Remote work options: Nonstop flexibility",
+        "You do not have to live nearby. Remote work is available.",
+        "You do not have to come in: work from home. We have offices.",
+        "You do not have to relocate; this is a remote position.",
+        "Don't have remote work experience? Apply anyway: this is a remote position.",
+    ],
+)
+def test_words_near_a_labelled_no_do_not_hide_an_offer(text):
+    assert detect_remote("Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Work from home on Fridays.",
+        "Work from home on Mondays and Fridays.",
+        "Remote work available 2 days a week.",
+        "Remote work options available 3 days weekly.",
+        "WFH two days weekly.",
+        "Work from home on occasion.",
+    ],
+)
+def test_named_or_weekly_days_at_home_are_hybrid(text):
+    assert detect_remote("Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Work from home on Mondays through Fridays.",
+        "Work from home Monday to Friday.",
+        "Work from home. Team meeting on Fridays.",
+        "Work from home 5 days weekly.",
+        "Remote work options available.",
+    ],
+)
+def test_a_whole_week_at_home_stays_remote(text):
+    assert detect_remote("Analyst", None, text) is True

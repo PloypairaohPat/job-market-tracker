@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-24: forty-seventh Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 90111f1. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 69 commits were not in main at the start, so Tier 1 only.
+- **Finished: N39, more wordings of "not remote" that were flagged remote.** A label with a word before
+  the colon ("Remote work eligible: No", "Telecommuting allowed: No"), "we don't have remote work", named
+  days ("work from home on Fridays"), "on occasion", "3 days weekly", and "remote work available 2 days
+  a week" without "is". "Work from home on Mondays through Fridays" stays remote.
+- **Effect on data:** no text in the USAJobs fixture changes its result. The next cleaning run can turn
+  some real postings not remote; how many is unknown here. The published findings were not touched.
+- **Diminishing returns:** N20, N22, N26, N31, N36, N37, N38 and N39 all adjust the wording rules of one
+  function, on invented sentences. A hand-checked sample of real postings would show which wordings
+  matter; more invented ones will not.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile,
+  `--publish` (refused, as it should be) and doctor. The text checks in acceptance criteria 3 and 9 pass.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning and skills passes, the snapshot and population views, `src/utils/db.py`.
+- **Commits:** the N39 commit, which carries this entry.
+- **pytest:** 1083 passed, 1 skipped before; 1106 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 70. The brake holds until the owner merges. N7, N8, N9, N13 and
+N17 stay open. Don't add more remote wordings without evidence from real postings.
+
 ## 2026-12-23: forty-sixth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
