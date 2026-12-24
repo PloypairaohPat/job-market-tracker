@@ -104,3 +104,30 @@ def test_turning_the_sort_order_on_is_seen_as_a_change(engine):
         ("(API default)", 1, 2),
         ("date", 3, 3),
     ]
+
+
+def test_a_run_that_crosses_midnight_utc_is_listed_on_both_days(engine):
+    # query "a" stores pages 1-3 before midnight and 4-5 after it, then "b" runs
+    pages = [("2026-11-01 23:59+00", "a", n) for n in (1, 2, 3)]
+    pages += [("2026-11-02 00:01+00", "a", n) for n in (4, 5)]
+    pages += [("2026-11-02 00:02+00", "b", n) for n in range(1, 6)]
+    with engine.connect() as conn:  # never committed: the other tests don't see these rows
+        for at, query, page in pages:
+            conn.execute(
+                text(
+                    "insert into raw_responses (source, fetched_at, endpoint, params, response) "
+                    "values ('adzuna', :at, '/jobs/us/search/1', cast(:p as jsonb), "
+                    """'{"count": 900, "results": [{"id": "1"}]}')"""
+                ),
+                {"at": at, "p": json.dumps({"what": query, "page": page})},
+            )
+        listed = {
+            number: [
+                (r["fetch_date"], r["query"])
+                for r in conn.execute(text(checks()[number])).mappings()
+                if r["fetch_date"].month == 11
+            ]
+            for number in (3, 4)
+        }
+    first, second = date(2026, 11, 1), date(2026, 11, 2)
+    assert listed == {3: [(first, "a"), (second, "a")], 4: [(first, "b")]}

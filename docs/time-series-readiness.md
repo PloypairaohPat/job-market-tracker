@@ -18,7 +18,7 @@ Each Adzuna query stops after 5 pages of 50 results, and USAJobs queries after t
 
 A day with no run has no snapshot, and it can never be backfilled: the APIs only answer for today. A job that appeared or disappeared on a missed day is first or last seen on a neighbouring day instead. `v_ingestion_daily` lists the days that have snapshots per source; a missing day is a gap in that view, never a zero row.
 
-A **partial day** is harder to see. A run that stops early (the call budget ran out, or an API error ended it) stores the pages it had already fetched, so the day counts as a snapshot day although some queries were cut short or never ran. Postings only those queries return are absent that day for that reason alone. Checks 3 and 4 below list these days.
+A **partial day** is harder to see. A run that stops early (the call budget ran out, or an API error ended it) stores the pages it had already fetched, so the day counts as a snapshot day although some queries were cut short or never ran. Postings only those queries return are absent that day for that reason alone. A run that crosses midnight UTC does the same without stopping early: each page is dated when it is stored, so the first day is partial, and so is the next one unless it gets a run of its own. Checks 3 and 4 below list these days.
 
 ### 3. Changes to the instrument
 

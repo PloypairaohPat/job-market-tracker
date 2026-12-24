@@ -2,6 +2,33 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-24: forty-ninth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 180b1ba. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 71 commits were not in main at the start, so Tier 1 only.
+- **Finished: N42, the time-series note left out one cause of partial days.** A run that crosses midnight
+  UTC splits its queries over two dates. The note named only runs that stop early. Its checks 3 and 4
+  already list such days, which a new test confirms, so only the text changed. No code changed.
+- **Checked at about a year of synthetic history** (38,674 jobs, 414,251 snapshots over 328 days; raw
+  pages not multiplied): every view returned in 2.1 s or less, each report rendered in about 2 s, the
+  shortlist took 0.2 s and all the cleaning steps together 21 s. Nothing needs changing.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile,
+  `--publish` (refused, as it should be) and doctor. The `YOUR_USERNAME`, stale-link, spaCy/Prefect and
+  forbidden-file checks in acceptance criteria 3 and 9 pass.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, the snapshot views, the sort option, `src/utils/db.py`, the README,
+  `docs/time-series-readiness.md`.
+- **Commits:** the N42 commit, which carries this entry.
+- **pytest:** 1108 passed, 1 skipped before; 1109 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 72. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. This run found only a gap in the text, so expect little more from Tier 1 until the merge.
+
 ## 2026-12-24: forty-eighth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
