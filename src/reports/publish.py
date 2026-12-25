@@ -145,6 +145,7 @@ def read_narrative(slug: str, docs_dir: Path = DOCS_REPORTS) -> Narrative:
     lines = raw.splitlines()
     sections: dict[str, list[str]] = {}
     line_of: dict[str, int] = {}
+    preamble: list[str] = []
     current: str | None = None
     for i, line in enumerate(lines, start=1):
         if line.startswith("## "):
@@ -155,6 +156,13 @@ def read_narrative(slug: str, docs_dir: Path = DOCS_REPORTS) -> Narrative:
             line_of[current] = i
         elif current is not None:
             sections[current].append(line)
+        elif not line.startswith("# "):  # the file's own title
+            preamble.append(line)
+    if sections and _COMMENT.sub("", "\n".join(preamble)).strip():
+        raise PublishRefused(
+            f"{path}: there is text above the first `##` section, which no section of the "
+            "report would show; move it into a section"
+        )
     expected = sections_of(slug)
     unknown = [s for s in sections if s not in expected]
     if unknown:

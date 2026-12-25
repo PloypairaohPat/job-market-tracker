@@ -98,6 +98,7 @@ It writes `docs\reports\employers-and-sponsorship\report.md` and its PNGs (track
 
 - the database name contains `demo` or `test`: synthetic numbers are never published as findings
 - `narrative.md` is missing, a section is missing or empty (or holds only the init comment), or your text (outside the comments) still contains `TO WRITE`
+- there is text above the first `##` section: the report has no place for it, so move it into a section
 - your text opens an HTML comment and never closes it: GitHub would hide the rest of the report
 - any guardrail fails, as in a normal render. For Report 3 that includes the narrative: a paragraph about sponsorship (LCA, H-1B, visa, OPT, filing, sponsor) may not name an employer from the top-employers tables, with or without its "Inc." or "LLC". A list or table counts as part of the paragraph above it, and a subheading covers everything under it. A name is not caught if the sponsorship wording is in a different paragraph ("They have filed LCAs too."), so check for that yourself. The sponsorship wording rules apply to your text too. For Report 4 the salary wording rule does.
 

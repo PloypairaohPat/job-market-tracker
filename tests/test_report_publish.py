@@ -437,6 +437,17 @@ def test_report3_refuses_a_list_of_employers_under_a_sponsorship_sentence(tmp_pa
     assert not (tmp_path / employers.SLUG / "report.md").exists()
 
 
+def test_text_above_the_first_section_is_refused_not_dropped(tmp_path):
+    slug = disclosure.SLUG
+    path = write_narrative(tmp_path, slug, {s: "Text." for s in pub.sections_of(slug)})
+    written = path.read_text(encoding="utf-8")
+    head, rest = written.split("## ", 1)
+    pub.read_narrative(slug, tmp_path)  # the file's own title is fine there
+    path.write_text(f"{head}An opening paragraph.\n\n## {rest}", encoding="utf-8")
+    with pytest.raises(pub.PublishRefused, match="above the first `##` section"):
+        pub.read_narrative(slug, tmp_path)
+
+
 def test_an_html_comment_that_never_closes_is_refused(tmp_path):
     """GitHub would hide everything after it, the tables included."""
     body = "Invented text. <!-- a note to self\n\nMore invented text."

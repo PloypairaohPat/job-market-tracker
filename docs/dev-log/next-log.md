@@ -2,6 +2,32 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-25: fifty-second Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 906e374. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 74 commits were not in main at the start, so Tier 1 only.
+- **Finished: N45, a narrative's opening paragraph was silently lost.** Text between the file's title and
+  its first `##` section has no place in the report, so publishing left it out and still reported success.
+  It is now refused with a message that says to move it into a section. docs/reports.md lists the rule.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be), cleaning, skills and
+  doctor. The text checks in acceptance criteria 3 and 9 pass.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning and skills passes, the metro rule, the four new views, the sort option, doctor
+  check 11, `src/utils/db.py`, the README, `docs/shortlist.md`, `docs/time-series-readiness.md`.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Commits:** the N45 commit, which carries this entry.
+- **pytest:** 1114 passed, 1 skipped before; 1115 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 75. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-25: fifty-first Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
