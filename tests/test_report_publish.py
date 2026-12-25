@@ -270,6 +270,18 @@ def test_a_percentage_written_in_words_is_checked_too():
     ]
 
 
+@pytest.mark.parametrize(
+    ("written", "table"), [("$64.1k", "$64,100"), ("$2.01M", "$2,010,000"), ("$98.5k", "$98,500")]
+)
+def test_a_shortened_dollar_figure_matches_the_table(written, table):
+    # 64.1 * 1000 is 64099.99999999999 in floating point
+    narrative = pub.Narrative({}, {}, [f"The median is {written}."])
+    assert pub.stale_numbers(narrative, f"| {table} |") == []
+    assert pub.stale_numbers(narrative, "| $64,200 |") == [
+        f"narrative.md line 1: {written} is not in this run"
+    ]
+
+
 def test_both_ends_of_a_percentage_range_are_checked():
     lines = [
         "40–45%, 41-45 %, 42 to 45 percent",

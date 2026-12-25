@@ -230,7 +230,8 @@ def _number(text: str) -> float:
 def _dollar_value(number: str, suffix: str | None) -> float:
     value = _number(number)
     if suffix:
-        value *= 1_000 if suffix.lower() == "k" else 1_000_000
+        # rounded to cents: 64.1 * 1000 is a hair under 64,100 in floating point
+        value = round(value * (1_000 if suffix.lower() == "k" else 1_000_000), 2)
     return value
 
 

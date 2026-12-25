@@ -2,6 +2,29 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-25: fifty-first Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** bc5e1ab. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 73 commits were not in main at the start, so Tier 1 only.
+- **Finished: N44, a false stale-number warning.** "$64.1k" was reported as not in the run although the
+  tables print $64,100: the multiplication lands just under 64,100, and the values were compared exactly.
+  Only the warning changed; it never blocked publishing.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning step, the three snapshot views, the sort option, doctor check 11,
+  `src/utils/db.py`, the README, `docs/PROJECT_GUIDE.md`, `docs/time-series-readiness.md`.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Commits:** the N44 commit, which carries this entry.
+- **pytest:** 1111 passed, 1 skipped before; 1114 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 74. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-24: fiftieth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
