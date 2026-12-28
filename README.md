@@ -124,7 +124,7 @@ git clone https://github.com/PloypairaohPat/job-market-tracker.git
 cd job-market-tracker
 cp .env.example .env               # API credentials go here (real-data path only)
 docker compose up -d               # Postgres 16 on localhost:5432
-uv sync                            # or: pip install -e ".[dev]"
+uv sync --extra dev                # or: pip install -e ".[dev]"
 ```
 
 **With synthetic demo data (no API key).** The full demo seed truncates its target, so it runs only against a database whose name contains `demo` or `test`:

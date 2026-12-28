@@ -132,7 +132,7 @@ Windows PowerShell, from the repo root.
    ```
    git checkout main
    git pull
-   uv sync
+   uv sync --extra dev
    uv run alembic upgrade head
    uv run python scripts/apply_views.py
    uv run python -m src.doctor

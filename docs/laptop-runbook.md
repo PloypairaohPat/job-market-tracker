@@ -9,13 +9,13 @@ The routine for the Windows laptop, in **Windows PowerShell** with `uv`, from th
 ## After every `git pull`
 
 ```powershell
-uv sync
+uv sync --extra dev
 uv run alembic upgrade head
 uv run python scripts/apply_views.py
 uv run python -m src.doctor
 ```
 
-- `uv sync` installs any new dependency.
+- `uv sync --extra dev` installs any new dependency, and pytest and ruff with them. Without `--extra dev`, uv removes those two and `uv run pytest` fails.
 - `alembic upgrade head` applies any new migration (doctor check 3).
 - `apply_views.py` creates or updates every SQL view (doctor check 4).
 - The doctor should end with `exit code 0`. A **FAIL** line needs fixing: run the command on its `fix:` line. A **WARN** is worth reading but doesn't block anything. **SKIP** means the check doesn't apply (the scheduled-task check off Windows, or a database check while the database is down).

@@ -1,12 +1,15 @@
 """The docs describe the repo as it is.
 
-Three checks, no database:
+Four checks, no database:
 
 - every view file in sql/views/ has its own entry in docs/data_dictionary.md
   (a heading or a table row that starts with the view's name);
 - every `make <target>` that README.md or docs/ shows as a command is a
   target in the Makefile (docs/dev-log/ is left out: it holds work logs
   that are kept as written);
+- every `uv sync` command those docs show installs the `dev` extra: pytest
+  and ruff live there, and a plain `uv sync` leaves them out (or removes
+  them), so the `uv run pytest` the same docs show would fail;
 - every relative link and image in README.md and docs/ points at a file
   or directory that exists.
 """
@@ -59,6 +62,13 @@ def make_commands(text: str) -> set[str]:
     return found
 
 
+def uv_syncs_without_dev(text: str) -> list[str]:
+    """`uv sync` commands, in inline code or a fenced block, that lack `--extra dev`."""
+    code = FENCE.findall(text) + INLINE_CODE.findall(FENCE.sub("", text))
+    syncs = [cmd for part in code for cmd in re.findall(r"\buv sync\b[^\n#`]*", part)]
+    return [cmd.strip() for cmd in syncs if "--extra dev" not in cmd]
+
+
 def broken_links(path: Path) -> list[str]:
     text = FENCE.sub("", path.read_text(encoding="utf-8"))
     text = INLINE_CODE.sub("", text)
@@ -83,6 +93,14 @@ def test_described_views_needs_a_heading_or_a_row_of_its_own():
 def test_make_commands_reads_code_only():
     text = "Run `make views`, or make the tea.\n```powershell\nuv run x  # or: make bi-up\n```\n"
     assert make_commands(text) == {"views", "bi-up"}
+
+
+def test_uv_syncs_without_dev_reads_code_only():
+    text = (
+        "Run `uv sync`, or uv sync by hand.\n"
+        "```bash\nuv sync --extra dev  # x\nuv sync   # or: pip install -e '.[dev]'\n```\n"
+    )
+    assert uv_syncs_without_dev(text) == ["uv sync", "uv sync"]
 
 
 def test_broken_links_ignores_urls_anchors_and_code(tmp_path):
@@ -114,6 +132,11 @@ def test_every_make_command_in_the_docs_is_a_makefile_target():
         if cmd not in targets
     }
     assert not unknown, sorted(unknown)
+
+
+@pytest.mark.parametrize("path", current_doc_files(), ids=lambda p: str(p.relative_to(ROOT)))
+def test_uv_sync_installs_the_tools_the_docs_run(path):
+    assert uv_syncs_without_dev(path.read_text(encoding="utf-8")) == []
 
 
 @pytest.mark.parametrize("path", doc_files(), ids=lambda p: str(p.relative_to(ROOT)))

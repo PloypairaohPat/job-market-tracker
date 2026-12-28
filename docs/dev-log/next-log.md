@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-28: fifty-third Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** eb19873. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 75 commits were not in main at the start, so Tier 1 only.
+- **Finished: N46, the documented setup left out pytest and ruff.** They are in the optional `dev` extra,
+  and a plain `uv sync` doesn't install extras. Following the README on a clean clone, `uv run ruff`
+  failed and pytest was missing from `.venv`. The README, the runbook and owner step 1 now say
+  `uv sync --extra dev`, and a test keeps it so. main's README and runbook have the same gap.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be), cleaning, skills and
+  doctor. The text checks in acceptance criteria 3 and 9 pass, and the README's figures are in
+  `docs/phase_3_findings.md`.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, the snapshot, coverage and population views, doctor check 11, `src/utils/db.py`, the README,
+  and the changes to `docs/daily-operation.md`, `docs/deploy.md` and `docs/reports.md`.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Commits:** the N46 commit, which carries this entry.
+- **pytest:** 1115 passed, 1 skipped before; 1132 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 76. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-25: fifty-second Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
