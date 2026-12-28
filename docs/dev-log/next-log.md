@@ -2,6 +2,38 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-28: fifty-fifth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 4c1d264. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 77 commits were not in main at the start, so Tier 1 only.
+- **Finished: N48, real postings could land in the demo database.** The README's demo path exports
+  `DATABASE_URL`, and an exported variable beats `.env`. Going on to "With real data" in the same terminal
+  would have ingested into `jobmarket_demo`. The README now unsets it first, and a test keeps it so.
+- **Finished: N49, an old percentage-point gap got no stale-number warning.** "31.4%" was checked and
+  "31.4 pp" wasn't, although gaps are Report 1's main comparison. Gaps are now checked when the report
+  prints some. In the other reports they are still not checked, because a gap the owner subtracts from two
+  rates would always get a false warning.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. The text checks
+  in acceptance criteria 3 and 9 pass, and the README's figures are in `docs/phase_3_findings.md`.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, the three snapshot views, the sort option, doctor check 11, `src/utils/db.py`, the README.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Running the tests in parallel:** new Postgres clusters must be created as UTF-8
+  (`pg_createcluster ... --locale C.UTF-8 -e UTF8`). The default here is SQL_ASCII, which fails about 150
+  tests for no fault of the code.
+- **Commits:** the N48 commit, which carries N49 and this entry.
+- **pytest:** 1134 passed, 1 skipped before; 1143 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 78. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-28: fifty-fourth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

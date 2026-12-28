@@ -649,3 +649,24 @@ def test_both_ends_of_a_dollar_range_are_checked(text, stale):
 def test_an_ampersand_and_the_word_and_are_the_same_name(name, text):
     assert employers.employers_beside_sponsorship(text, [name]) == [name]
     assert employers.employers_beside_sponsorship("Acme has filed LCAs.", [name]) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "stale"),
+    [
+        ("Commercial is 22.8 pp higher.", []),
+        ("Federal is 25 percentage points higher.", []),  # the sign is in the words
+        ("A 22.8-percentage-point gap.", []),
+        ("The gap is 31.4 pp.", ["31.4 pp"]),
+        ("The gap is 31.4 percentage points.", ["31.4 percentage points"]),
+        ("A 31.4-percentage-point gap.", ["31.4-percentage-point"]),
+        ("The gap is 40.0 pp.", ["40.0 pp"]),  # a 40.0% rate is not a 40-point gap
+        ("See pp. 12 and 14 ppm.", []),
+    ],
+)
+def test_a_gap_in_percentage_points_is_checked(text, stale):
+    narrative = pub.Narrative({}, {}, [text])
+    rendered = "| language | 40.0% | 17.2% | +22.8 pp |\n| ml_stats | 5.8% | 30.8% | -25.0 pp |"
+    assert pub.stale_numbers(narrative, rendered) == [
+        f"narrative.md line 1: {s} is not in this run" for s in stale
+    ]

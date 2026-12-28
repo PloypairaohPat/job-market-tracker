@@ -140,6 +140,7 @@ uv run python -m src.reports how-much-employers-disclose   # renders reports/<sl
 **With real data.** Register free for [Adzuna](https://developer.adzuna.com/) (1,000 calls/month; the runner enforces a monthly budget) and [USAJobs](https://developer.usajobs.gov/APIRequest/), put the credentials in `.env`, then:
 
 ```bash
+unset DATABASE_URL                         # after the demo: an exported URL overrides .env
 uv run alembic upgrade head
 uv run python scripts/smoke_adzuna.py      # one API call: are the credentials right?
 uv run python -m src.pipeline.daily        # both sources, cleaning, skills, health check

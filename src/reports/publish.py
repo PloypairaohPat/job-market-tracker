@@ -58,6 +58,11 @@ _PERCENT_RANGE = re.compile(
     r"\d+(?:\.\d+)?\s?(?:%|per\s?cent\b)",
     re.IGNORECASE,
 )
+# "22.8 pp", "22.8 percentage points", "a 22.8-percentage-point gap". Without the
+# sign: the narrative says which side is higher in words.
+_POINTS = re.compile(
+    r"(?<![\w.])(\d+(?:\.\d+)?)[\s-]?(?:pp|percentage[\s-]points?)\b", re.IGNORECASE
+)
 _DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?\b")
 # "$80,000–95,000" and "$80–95k", whose high end has no "$" of its own.
 _DOLLAR_RANGE = re.compile(
@@ -268,9 +273,13 @@ def _dollar_figures(text: str) -> list[tuple[str, float]]:
 
 
 def stale_numbers(narrative: Narrative, rendered: str) -> list[str]:
-    """Narrative percentages and dollar figures that this run's render doesn't
-    contain, each with its line number in narrative.md."""
+    """Narrative percentages, percentage-point gaps and dollar figures that this
+    run's render doesn't contain, each with its line number in narrative.md.
+
+    Gaps are checked only when the render prints some (Report 1): elsewhere the
+    owner subtracts two rates, and every such gap would get a false warning."""
     percents = {_number(m.group(1)) for m in _PERCENT.finditer(rendered)}
+    points = {float(m.group(1)) for m in _POINTS.finditer(rendered)}
     dollars = {value for _, value in _dollar_figures(rendered)}
     warnings = []
     in_comment = False
@@ -299,6 +308,9 @@ def stale_numbers(narrative: Narrative, rendered: str) -> list[str]:
         for m in _PERCENT.finditer(visible):
             if _number(m.group(1)) not in percents:
                 warnings.append(f"narrative.md line {i}: {m.group(0).strip()} is not in this run")
+        for m in _POINTS.finditer(visible):
+            if points and float(m.group(1)) not in points:
+                warnings.append(f"narrative.md line {i}: {m.group(0)} is not in this run")
         for shown, value in _dollar_figures(visible):
             if value not in dollars:
                 warnings.append(f"narrative.md line {i}: {shown} is not in this run")

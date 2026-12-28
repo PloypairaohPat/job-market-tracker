@@ -1,6 +1,6 @@
 """The docs describe the repo as it is.
 
-Five checks, no database:
+Six checks, no database:
 
 - every view file in sql/views/ has its own entry in docs/data_dictionary.md
   (a heading or a table row that starts with the view's name);
@@ -12,6 +12,7 @@ Five checks, no database:
   them), so the `uv run pytest` the same docs show would fail;
 - every database a connection URL in README.md names is created by a
   `createdb` command there or by docker-compose.yml;
+- the README unsets the demo's DATABASE_URL before the real ingestion;
 - every relative link and image in README.md and docs/ points at a file
   or directory that exists.
 """
@@ -160,6 +161,15 @@ def test_the_readme_creates_every_database_it_connects_to():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert databases_never_created(readme, compose) == set()
+
+
+def test_the_readme_leaves_the_demo_database_before_real_ingestion():
+    """An exported DATABASE_URL beats .env, so without the unset the real
+    postings would be stored in the demo database."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    export = readme.index("export DATABASE_URL=")
+    ingest = readme.index("uv run python -m src.pipeline.daily")
+    assert "\nunset DATABASE_URL" in readme[export:ingest]
 
 
 @pytest.mark.parametrize("path", doc_files(), ids=lambda p: str(p.relative_to(ROOT)))
