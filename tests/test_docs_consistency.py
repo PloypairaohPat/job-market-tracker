@@ -1,6 +1,6 @@
 """The docs describe the repo as it is.
 
-Four checks, no database:
+Five checks, no database:
 
 - every view file in sql/views/ has its own entry in docs/data_dictionary.md
   (a heading or a table row that starts with the view's name);
@@ -10,6 +10,8 @@ Four checks, no database:
 - every `uv sync` command those docs show installs the `dev` extra: pytest
   and ruff live there, and a plain `uv sync` leaves them out (or removes
   them), so the `uv run pytest` the same docs show would fail;
+- every database a connection URL in README.md names is created by a
+  `createdb` command there or by docker-compose.yml;
 - every relative link and image in README.md and docs/ points at a file
   or directory that exists.
 """
@@ -69,6 +71,15 @@ def uv_syncs_without_dev(text: str) -> list[str]:
     return [cmd.strip() for cmd in syncs if "--extra dev" not in cmd]
 
 
+def databases_never_created(readme: str, compose: str) -> set[str]:
+    """Databases the README's connection URLs name that neither a `createdb`
+    in the README nor docker-compose.yml creates."""
+    named = set(re.findall(r"postgresql\+psycopg2://[^\s`/]+/(\w+)", readme))
+    created = set(re.findall(r"\bcreatedb\s+-U\s+postgres\s+(\w+)", readme))
+    created |= set(re.findall(r"POSTGRES_DB:\s*(\w+)", compose))
+    return named - created
+
+
 def broken_links(path: Path) -> list[str]:
     text = FENCE.sub("", path.read_text(encoding="utf-8"))
     text = INLINE_CODE.sub("", text)
@@ -101,6 +112,12 @@ def test_uv_syncs_without_dev_reads_code_only():
         "```bash\nuv sync --extra dev  # x\nuv sync   # or: pip install -e '.[dev]'\n```\n"
     )
     assert uv_syncs_without_dev(text) == ["uv sync", "uv sync"]
+
+
+def test_databases_never_created_counts_createdb_and_compose():
+    url = "postgresql+psycopg2://postgres:postgres@localhost:5432/"
+    readme = f"`{url}a`\n`{url}b`\n`{url}c`\ncreatedb -U postgres b\n"
+    assert databases_never_created(readme, "POSTGRES_DB: a\n") == {"c"}
 
 
 def test_broken_links_ignores_urls_anchors_and_code(tmp_path):
@@ -137,6 +154,12 @@ def test_every_make_command_in_the_docs_is_a_makefile_target():
 @pytest.mark.parametrize("path", current_doc_files(), ids=lambda p: str(p.relative_to(ROOT)))
 def test_uv_sync_installs_the_tools_the_docs_run(path):
     assert uv_syncs_without_dev(path.read_text(encoding="utf-8")) == []
+
+
+def test_the_readme_creates_every_database_it_connects_to():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert databases_never_created(readme, compose) == set()
 
 
 @pytest.mark.parametrize("path", doc_files(), ids=lambda p: str(p.relative_to(ROOT)))
