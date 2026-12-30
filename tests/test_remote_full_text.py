@@ -411,3 +411,35 @@ def test_named_or_weekly_days_at_home_are_hybrid(text):
 )
 def test_a_whole_week_at_home_stays_remote(text):
     assert detect_remote("Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Remote role with 2 days in the office each week.",
+        "Remote work available, 2 days in the office per week.",
+        "Work from home; in office 3 days a week.",
+        "Remote role, onsite 2 days a week.",
+        "Remote role with two days on-site weekly.",
+        "This remote position requires 3 days per week in the office.",
+        "Remote position. In-office: 2-3 days per week.",
+        "Remote position; you come in once a week in person.",
+    ],
+)
+def test_weekly_days_in_the_office_are_hybrid(text):
+    assert detect_remote("Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Remote position with 2 days in the office per quarter.",
+        "Fully remote. Onsite 2 days per month.",
+        "Fully remote, with 3 days on-site for onboarding.",
+        "Fully remote: you don't need to be in the office 2 days a week.",
+        "Remote position, 3 days a week. Our office is in Denver.",
+        "Fully remote. Support our in-office staff 2 days a week.",
+    ],
+)
+def test_other_office_days_leave_a_remote_offer(text):
+    assert detect_remote("Analyst", None, text) is True

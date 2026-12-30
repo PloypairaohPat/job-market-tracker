@@ -28,7 +28,9 @@ federal situational / ad-hoc telework ("Telework: Ad hoc", "situational
 telecommuting"): occasional telework is not fully remote, so those
 phrases count as NEGATION. Part of the week at home is hybrid whatever the
 posting calls it, so "work from home 2 days a week", "work from home on
-Fridays" and "occasional work from home" count as NEGATION too.
+Fridays" and "occasional work from home" count as NEGATION too. So does the
+other half of that sentence, "remote role, 2 days a week in the office". It has
+to say per week: a few office days a month or a quarter leave the job remote.
 
 `description` here is the fullest text available: `apply_remote` passes
 `description_full` when present (USAJobs, where telework text lives in
@@ -94,6 +96,23 @@ _PART_TIME_AT_HOME = re.compile(
     rf"|\b{_AT_HOME}{_AVAILABLE}{_ANSWER_OCCASIONAL}"
     rf"|\b{_SOME_DAYS}(?:{_A_WEEK})?\s+(?:of\s+)?{_AT_HOME}\b"
     rf"|\boccasional(?:ly)?\s+{_AT_HOME}\b|\b{_AT_HOME}{_AVAILABLE}\s+(?:occasionally|on\s+occasion)\b",
+    re.IGNORECASE,
+)
+
+# "2 days a week in the office", "on-site three days per week": the rest of the
+# week is at home. One to four days, as above, and only per week.
+_AT_OFFICE = r"(?:(?:in|at|from)[-\s]+(?:(?:the|our|an?)\s+)?office|on[-\s]?site|in[-\s]person)"
+_DAY_RANGE = r"(?:(?:[1-4]|one|two|three)\s*(?:-|\u2013|to|or)\s*)?"
+_WEEKLY_AT_OFFICE = (
+    rf"(?:{_AT_OFFICE}{_THEN}\(?(?:(?:up\s+to|for|at\s+least|about)\s+)?"
+    rf"{_DAY_RANGE}(?:{_SOME_DAYS}{_A_WEEK}|(?:once|twice){_A_WEEK})"
+    rf"|(?:{_SOME_DAYS}|once|twice){_A_WEEK}\s+{_AT_OFFICE}"
+    rf"|{_SOME_DAYS}\s+{_AT_OFFICE}{_A_WEEK})\b"
+)
+_PART_TIME_AT_OFFICE = re.compile(rf"\b{_WEEKLY_AT_OFFICE}", re.IGNORECASE)
+# "You don't need to be in the office 2 days a week" refuses it
+_NO_OFFICE_DAYS = re.compile(
+    rf"(?:\b(?:not|no|never|without)\b|n['\u2019]t\b)[^.;:!?\n]{{0,40}}?\b{_WEEKLY_AT_OFFICE}",
     re.IGNORECASE,
 )
 
@@ -168,5 +187,7 @@ def detect_remote(
     desc = description or ""
     offered = _DENIED.sub(_drop_denial, desc)
     if not _POSITIVE.search(offered) or _PART_TIME_AT_HOME.search(desc):
+        return False
+    if _PART_TIME_AT_OFFICE.search(_NO_OFFICE_DAYS.sub(" ", desc)):
         return False
     return not _NEGATION.search(_HYBRID_TECH.sub(" ", desc))

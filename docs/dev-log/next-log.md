@@ -2,6 +2,35 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-30: fifty-seventh Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 86c9d87. The pre-commit checks were green on it, and so was CI.
+- **Review-load brake:** 79 commits were not in main at the start, so Tier 1 only.
+- **Finished: N51, "Remote role with 2 days in the office each week" was flagged fully remote.** N37 and
+  N50 read days at home; the same hybrid week written as days in the office still counted as remote. Main
+  has the same gap. Only one to four days per week count: a few office days a month or a quarter leave
+  the job remote. No posting in the USAJobs fixture changes.
+- **Left alone:** "Work from home, 3 days in office", with no "per week", is still flagged remote, because
+  the same words describe an onboarding visit.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. Acceptance
+  criterion 3's text checks and criterion 9's file check pass.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, `v_job_observation_spans`, `v_daily_market_flow`, `src/utils/db.py`, the README,
+  `docs/shortlist.md`.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Commits:** the N51 commit, which carries this entry.
+- **pytest:** 1156 passed, 1 skipped before; 1170 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 80. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-30: fifty-sixth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
