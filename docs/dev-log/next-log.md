@@ -2,6 +2,33 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-30: fifty-sixth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 9f5edbd. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 78 commits were not in main at the start, so Tier 1 only.
+- **Finished: N50, "Remote work: 2 days per week" was flagged fully remote.** N37 made part of the week at
+  home hybrid, but only when a space came before the number of days. A colon or a dash now works too. Main
+  has the same gap. No posting in the USAJobs fixture changes.
+- **Parked: Q16,** whether "This role is remote." in a description should count as remote.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. The text checks
+  in acceptance criteria 3 and 9 pass.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning and skills passes, the metro rule, the four new views, the sort option, doctor
+  check 11, `src/utils/db.py`, `docs/shortlist.md`.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Commits:** the N50 commit, which carries this entry.
+- **pytest:** 1143 passed, 1 skipped before; 1156 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 79. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-28: fifty-fifth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

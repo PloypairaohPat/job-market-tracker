@@ -79,11 +79,19 @@ _AVAILABLE = (
 )
 # "on Fridays", but not "on Mondays through Fridays", which is the whole week
 _ON_FRIDAYS = r"on\s+(?:mon|tues|wednes|thurs|fri)days\b(?!\s*(?:-|\u2013|to\b|through\b|thru\b))"
+# "Remote work: 2 days per week" and "WFH - 2 days a week" as well as a space
+_THEN = r"(?:\s*:\s*|\s+[-\u2013]\s+|\s+)"
+# After a colon or dash the word must be the whole answer: "Telecommuting:
+# Occasional", but not "Work from home: occasional travel"
+_ANSWER_OCCASIONAL = (
+    r"(?:\s*:|\s+[-\u2013])\s*(?:occasional(?:ly)?|on\s+occasion)(?=\s*(?:[.;,)\n]|$))"
+)
 _PART_TIME_AT_HOME = re.compile(
-    rf"\b{_AT_HOME}{_AVAILABLE}\s+\(?(?:(?:up\s+to|for|at\s+least|about)\s+)?"
+    rf"\b{_AT_HOME}{_AVAILABLE}{_THEN}\(?(?:(?:up\s+to|for|at\s+least|about)\s+)?"
     r"(?:(?:[1-4]|one|two|three)\s*(?:-|\u2013|to|or)\s*)?"
     rf"(?:{_SOME_DAYS}{_A_WEEK}|(?:once|twice){_A_WEEK})\b"
-    rf"|\b{_AT_HOME}{_AVAILABLE}\s+{_ON_FRIDAYS}"
+    rf"|\b{_AT_HOME}{_AVAILABLE}{_THEN}{_ON_FRIDAYS}"
+    rf"|\b{_AT_HOME}{_AVAILABLE}{_ANSWER_OCCASIONAL}"
     rf"|\b{_SOME_DAYS}(?:{_A_WEEK})?\s+(?:of\s+)?{_AT_HOME}\b"
     rf"|\boccasional(?:ly)?\s+{_AT_HOME}\b|\b{_AT_HOME}{_AVAILABLE}\s+(?:occasionally|on\s+occasion)\b",
     re.IGNORECASE,

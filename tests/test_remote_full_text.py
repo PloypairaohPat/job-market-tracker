@@ -292,6 +292,15 @@ def test_an_offer_beside_another_refusal_stays_remote(text):
         "Occasional work from home.",
         "Occasional remote work with approval.",
         "Telecommuting may be available occasionally.",
+        # the same answers written as "label: value"
+        "Remote work: 2 days per week",
+        "Remote work available: up to 3 days a week.",
+        "Work from home - 2 days a week.",
+        "WFH: 1-2 days/week",
+        "Telecommuting: twice a week",
+        "Remote work: on Fridays",
+        "Remote work: occasionally",
+        "Telecommuting: Occasional.",
     ],
 )
 def test_part_of_the_week_at_home_is_hybrid_not_remote(text):
@@ -307,6 +316,11 @@ def test_part_of_the_week_at_home_is_hybrid_not_remote(text):
         "Remote position, 4 days per week.",
         "Fully remote. You will travel 2 days a month.",
         "Work from home. Occasionally you will visit a client.",
+        "Remote work: 5 days a week",
+        "Remote work: yes. Travel 2 days a week.",
+        "Work from home: Monday to Friday",
+        "Work from home: occasional travel to clients.",
+        "Work from home - occasionally you will visit a client.",
     ],
 )
 def test_days_that_do_not_limit_the_remote_offer_leave_it_remote(text):
