@@ -351,6 +351,20 @@ def test_publishing_never_deletes_the_owners_own_images(tmp_path):
         assert (folder / "draft.png").read_bytes() == b"not used yet"
 
 
+def test_an_image_taken_out_of_the_narrative_is_not_deleted(tmp_path):
+    two = "Invented.\n\n![My sketch](sketch.png)\n\n![Another](other.png)"
+    folder = write_narrative(tmp_path, disclosure.SLUG, dict(GOOD, **{"What it means": two})).parent
+    for name in ("sketch.png", "other.png"):
+        (folder / name).write_bytes(b"the owner's, perhaps not committed")
+    pub.publish(disclosure.SLUG, disc_reader(), tmp_path, None)
+    write_narrative(tmp_path, disclosure.SLUG, GOOD)
+    for _ in range(2):  # the first of these replaces a report.md that showed both
+        result = pub.publish(disclosure.SLUG, disc_reader(), tmp_path, None)
+        assert (folder / "sketch.png").exists()
+        assert (folder / "other.png").exists()
+    assert "sketch.png" not in result.path.read_text(encoding="utf-8")
+
+
 # --------------------------------------------------------------------- #
 # Report 3: the narrative never names an employer next to sponsorship
 

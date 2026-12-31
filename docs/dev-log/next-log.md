@@ -2,6 +2,36 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-31: sixtieth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 3d1e349. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 82 commits were not in main at the start, so Tier 1 only.
+- **Finished: N54, publishing deleted an image the owner had taken out of the narrative.** N23 protected
+  the images a narrative still uses. One it used last time looked like an old chart, and was deleted.
+- **Checked: the year change.** The suite was run with the clock of the tests and of Postgres 7 hours
+  ahead, on 2027-01-01. No date failure. Six tests that start `git` or `sh` failed in that run because
+  libfaketime made Python's own `time.sleep` raise `EINVAL`; run by themselves at that date, they pass.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. Acceptance
+  criterion 3's text checks and criterion 9's file check pass.
+- **Image:** builds, passes `scripts/verify_image.sh`, and has no Jupyter.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning and skills passes, `v_job_observation_spans`, `v_daily_market_flow`,
+  `src/utils/db.py`.
+- **Not re-checked this run:** each acceptance criterion one by one.
+- **Running the tests in parallel:** four UTF-8 clusters with `fsync = off`, and a shared queue of test
+  files, largest first: about 50 s instead of 150 s, with the same counts.
+- **Commits:** the N54 commit, which carries this entry.
+- **pytest:** 1202 passed, 1 skipped before; 1203 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 83. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-31: fifty-ninth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
