@@ -158,6 +158,19 @@ def test_publish_merges_every_section_and_drops_the_numbers_lists(tmp_path):
     assert result.warnings == []
 
 
+@pytest.mark.parametrize("slug", list(REPORTS))
+def test_links_to_repo_files_work_from_the_published_location(slug):
+    # the golden file is a plain render, written for reports/<slug>/
+    rendered = (REPO_ROOT / f"tests/fixtures/reports/{slug}.md").read_text(encoding="utf-8")
+    own_link = "[a note](../../reports.md)"  # as the owner writes it, beside narrative.md
+    sections = {s: f"Invented text, {own_link}." for s in REPORTS[slug].SECTIONS}
+    md = pub.merge(rendered, pub.Narrative(sections, {}, []), slug)
+    targets = re.findall(r"\]\((\.\./[^)\s]+)\)", md)
+    assert targets.count("../../reports.md") == len(sections)
+    folder = REPO_ROOT / "docs" / "reports" / slug  # may not exist, so ".." is resolved by name
+    assert [t for t in targets if not Path(os.path.normpath(folder / t)).exists()] == []
+
+
 def test_html_comments_in_the_narrative_are_dropped(tmp_path):
     sections = dict(GOOD, Headline="<!-- a note to self -->\nInvented headline.")
     write_narrative(tmp_path, disclosure.SLUG, sections)

@@ -2,6 +2,34 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2026-12-31: fifty-ninth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** ca1304b. The pre-commit checks were green on it, and so was CI.
+- **Review-load brake:** 81 commits were not in main at the start, so Tier 1 only.
+- **Finished: N53, publishing "What commercial data-analyst postings pay" left a broken link.** The report
+  links to `docs/findings_skill_premium_deferred.md` relative to `reports/<slug>/`, and a published report
+  is one folder deeper. The docs-consistency test would then have failed on the owner's commit.
+- **How it was found:** a throwaway clone with all four reports published from the demo database (through
+  the test-only override, invented text), `shortlist.toml`, `.env` with `ADZUNA_SORT_BY` set and `uv.lock`
+  committed. The full suite there had that one failure; after the fix the docs-consistency test passes there.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. Acceptance
+  criterion 3's text checks and criterion 9's checks pass.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, the snapshot views, `src/utils/db.py`.
+- **Not re-checked this run:** the image build (CI builds and verifies it), and each acceptance criterion
+  one by one.
+- **Commits:** the N53 commit, which carries this entry.
+- **pytest:** 1198 passed, 1 skipped before; 1202 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 82. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-31: fifty-eighth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

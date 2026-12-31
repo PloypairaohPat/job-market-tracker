@@ -71,6 +71,9 @@ _DOLLAR_RANGE = re.compile(
     r"(?!\s?(?:%|per\s?cent\b))"
 )
 
+# A link to the repo root from reports/<slug>/, where a plain render is written.
+_LINK_TO_ROOT = re.compile(r"\]\(\.\./\.\./")
+
 
 class PublishRefused(Exception):
     """Publishing stopped for a stated reason; nothing was written."""
@@ -206,7 +209,9 @@ def read_narrative(slug: str, docs_dir: Path = DOCS_REPORTS) -> Narrative:
 
 def merge(rendered: str, narrative: Narrative, slug: str) -> str:
     """Replace each placeholder block with its narrative, and the generated-by
-    comment with a published-by one. The provenance stamp is kept."""
+    comment with a published-by one. The provenance stamp is kept. The render's
+    links to repo files get one more `../`: docs/reports/<slug>/ is a level deeper
+    than reports/<slug>/. The narrative's own links are left as written."""
     blocks = rendered.rstrip("\n").split("\n\n")
     out: list[str] = []
     seen: list[str] = []
@@ -226,7 +231,7 @@ def merge(rendered: str, narrative: Narrative, slug: str) -> str:
                 "editing this one. -->"
             )
         else:
-            out.append(block)
+            out.append(_LINK_TO_ROOT.sub("](../../../", block))
     unused = [s for s in narrative.sections if s not in seen]
     if unused:
         raise PublishRefused(f"the render has no placeholder for section(s) {unused}")
