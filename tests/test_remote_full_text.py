@@ -443,3 +443,67 @@ def test_weekly_days_in_the_office_are_hybrid(text):
 )
 def test_other_office_days_leave_a_remote_offer(text):
     assert detect_remote("Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is a remote position, not hybrid.",
+        "Fully remote, not a hybrid role.",
+        "This is a remote-first company with no hybrid requirement.",
+        "This remote position isn't hybrid.",
+        "Fully remote (non-hybrid).",
+    ],
+)
+def test_ruling_out_hybrid_leaves_the_remote_offer(text):
+    assert detect_remote("Analyst", None, text) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is not a hybrid or remote position.",
+        "This position is hybrid, not remote.",
+        "Remote position, not hybrid. Must be on-site.",
+        "This remote role is not fully remote; it is hybrid.",
+        "Not a hybrid cloud job. The remote role is hybrid.",
+        "Not just hybrid but flexible: remote work and office time.",
+    ],
+)
+def test_ruling_out_hybrid_offers_nothing_by_itself(text):
+    assert detect_remote("Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Telecommuting up to two days per pay period.",
+        "Telecommuting is permitted up to 6 days per bi-weekly pay period.",
+        "Two days per pay period of telecommuting.",
+        "Work from home 4 days a month.",
+        "You may work from home every Friday.",
+        "Work from home up to 40% of the time.",
+        "Remote work: 50%",
+        "Remote work available: up to 80 percent of the week.",
+    ],
+)
+def test_other_shares_of_the_time_at_home_are_hybrid(text):
+    assert detect_remote("Analyst", None, text) is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Remote work: 100%",
+        "Work from home 100% of the time.",
+        "Work from home every day.",
+        "Work from home - 25% travel.",
+        "Work from home - 2 days a month on site.",
+        "Work from home - 2 days per month of travel.",
+        "Work from home. 80 hours per pay period.",
+        "Remote work: 10 days per pay period",
+        "Work from home every Monday through Friday.",
+    ],
+)
+def test_travel_and_the_whole_time_at_home_leave_it_remote(text):
+    assert detect_remote("Analyst", None, text) is True

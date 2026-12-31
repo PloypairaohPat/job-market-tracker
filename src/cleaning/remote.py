@@ -18,7 +18,8 @@ Signals, in precedence order (documented policy — see tests):
    else and stays a positive signal. "Hybrid cloud" and "hybrid
    infrastructure" are technology, not a work arrangement, so they are
    not a HYBRID signal, unless a job title follows ("a hybrid Cloud
-   Engineer role").
+   Engineer role"). Nor is a hybrid the posting rules out ("fully remote,
+   not a hybrid role").
 
 Policy: **hybrid is not remote.** This metric tracks fully-remote
 eligibility; hybrid gets its own treatment if/when a hybrid flag is
@@ -28,7 +29,8 @@ federal situational / ad-hoc telework ("Telework: Ad hoc", "situational
 telecommuting"): occasional telework is not fully remote, so those
 phrases count as NEGATION. Part of the week at home is hybrid whatever the
 posting calls it, so "work from home 2 days a week", "work from home on
-Fridays" and "occasional work from home" count as NEGATION too. So does the
+Fridays", "telecommuting up to two days per pay period", "work from home 40% of
+the time" and "occasional work from home" count as NEGATION too. So does the
 other half of that sentence, "remote role, 2 days a week in the office". It has
 to say per week: a few office days a month or a quarter leave the job remote.
 
@@ -69,6 +71,12 @@ _HYBRID_TECH = re.compile(
     re.IGNORECASE,
 )
 
+# "Fully remote, not a hybrid role" rules hybrid out, so it isn't a HYBRID signal.
+# "Not just hybrid" doesn't.
+_NOT_HYBRID = re.compile(
+    r"(?:\b(?:not|no|non)|n['\u2019]t)[-\s]+(?:(?:an?|any)\s+)?hybrid\b", re.IGNORECASE
+)
+
 # "Work from home 2 days a week", "two days WFH", "telecommuting may be available
 # occasionally": some of the week, so hybrid. Five days is the whole week, and
 # "remote position, 3 days a week" is a part-time job, so neither is listed.
@@ -79,8 +87,22 @@ _AVAILABLE = (
     r"(?:\s+options?)?(?:\s+(?:(?:is|are|may\s+be)\s+)?"
     r"(?:available|offered|permitted|allowed|possible))?"
 )
+# Days in a two-week pay period (ten of them are the whole time) or in a month.
+# "2 days a month on site" and "of travel" are about something else.
+_DAYS_A_PERIOD = (
+    r"(?:(?:[1-9]|one|two|three|four|five|six|seven|eight|nine)[-\s]+days?"
+    r"(?:\s*/\s*|\s+(?:a|per|each|every)\s+)(?:(?:bi-?weekly\s+)?pay\s+period|month)\b"
+    r"(?!\s+(?:of\s+)?(?:travel|on[-\s]?site|in|at)\b))"
+)
+# "40% of the time", or "Remote work: 50%" and nothing more. Never 100%.
+_SHARE_OF_TIME = (
+    r"(?:[1-9]\d?\s?(?:%|per\s?cent\b)"
+    r"(?:\s+of\s+(?:the|your)\s+(?:time|week)\b|(?=\s*(?:[.;,)\n]|$))))"
+)
 # "on Fridays", but not "on Mondays through Fridays", which is the whole week
-_ON_FRIDAYS = r"on\s+(?:mon|tues|wednes|thurs|fri)days\b(?!\s*(?:-|\u2013|to\b|through\b|thru\b))"
+_ON_FRIDAYS = (
+    r"(?:on|every)\s+(?:mon|tues|wednes|thurs|fri)days?\b(?!\s*(?:-|\u2013|to\b|through\b|thru\b))"
+)
 # "Remote work: 2 days per week" and "WFH - 2 days a week" as well as a space
 _THEN = r"(?:\s*:\s*|\s+[-\u2013]\s+|\s+)"
 # After a colon or dash the word must be the whole answer: "Telecommuting:
@@ -91,10 +113,11 @@ _ANSWER_OCCASIONAL = (
 _PART_TIME_AT_HOME = re.compile(
     rf"\b{_AT_HOME}{_AVAILABLE}{_THEN}\(?(?:(?:up\s+to|for|at\s+least|about)\s+)?"
     r"(?:(?:[1-4]|one|two|three)\s*(?:-|\u2013|to|or)\s*)?"
-    rf"(?:{_SOME_DAYS}{_A_WEEK}|(?:once|twice){_A_WEEK})\b"
+    rf"(?:(?:{_SOME_DAYS}{_A_WEEK}|(?:once|twice){_A_WEEK})\b|{_DAYS_A_PERIOD}|{_SHARE_OF_TIME})"
     rf"|\b{_AT_HOME}{_AVAILABLE}{_THEN}{_ON_FRIDAYS}"
     rf"|\b{_AT_HOME}{_AVAILABLE}{_ANSWER_OCCASIONAL}"
     rf"|\b{_SOME_DAYS}(?:{_A_WEEK})?\s+(?:of\s+)?{_AT_HOME}\b"
+    rf"|\b{_DAYS_A_PERIOD}\s+(?:of\s+)?{_AT_HOME}\b"
     rf"|\boccasional(?:ly)?\s+{_AT_HOME}\b|\b{_AT_HOME}{_AVAILABLE}\s+(?:occasionally|on\s+occasion)\b",
     re.IGNORECASE,
 )
@@ -190,4 +213,4 @@ def detect_remote(
         return False
     if _PART_TIME_AT_OFFICE.search(_NO_OFFICE_DAYS.sub(" ", desc)):
         return False
-    return not _NEGATION.search(_HYBRID_TECH.sub(" ", desc))
+    return not _NEGATION.search(_NOT_HYBRID.sub(" ", _HYBRID_TECH.sub(" ", desc)))
