@@ -97,6 +97,8 @@ def test_assess_salary_quality(smin, smax, period, expected):
         ("Springfield", "VA", "DC"),
         ("Seattle", "Washington, D.C.", None),
         ("Chicago", None, "Chicago"),  # no state given: the name is all there is
+        ("New York City", "New York", "NYC"),  # the long form of a listed city
+        ("New York City", None, "NYC"),
         ("Boise", "Idaho", None),  # untracked metro -> None
         (None, "Virginia", None),
         ("", None, None),

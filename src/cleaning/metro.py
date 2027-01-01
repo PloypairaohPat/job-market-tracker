@@ -21,6 +21,7 @@ from __future__ import annotations
 METRO_CITIES: dict[str, set[str]] = {
     "NYC": {
         "new york",
+        "new york city",
         "brooklyn",
         "queens",
         "bronx",
