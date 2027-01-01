@@ -893,9 +893,9 @@ def passages(body: str) -> list[str]:
     return pieces
 
 
-# Punctuation (as company_normalizer drops it) and Markdown emphasis, plus the
-# line breaks of a hard-wrapped paragraph: none of it makes a name another name.
-_NAME_NOISE = re.compile(r"[\s.,'\u2019\"*_`]+")
+# Punctuation (as company_normalizer drops it), hyphens and Markdown emphasis, plus
+# the line breaks of a hard-wrapped paragraph: none of it makes a name another name.
+_NAME_NOISE = re.compile(r"[\s.,'\u2019\"*_`\u2010\u2011-]+")
 
 
 _AMPERSAND = re.compile(r"\s*&(?:amp;)?\s*", re.IGNORECASE)
@@ -910,9 +910,9 @@ def employers_beside_sponsorship(paragraph: str, names: list[str]) -> list[str]:
     """The `names` a paragraph about sponsorship contains; [] for any other paragraph.
 
     A name counts as the tables print it ("Acme, Inc.", any case) and without
-    its legal suffix or leading "The" ("Acme"), with "&" and "and" alike. The
-    short form must start with a capital or a digit, so "a target" isn't
-    Target Corporation.
+    its legal suffix or leading "The" ("Acme"), with "&" and "and" alike and
+    with or without its hyphens. The short form must start with a capital or a
+    digit, so "a target" isn't Target Corporation.
     """
     if not _SPONSORSHIP_WORDS.search(paragraph):
         return []

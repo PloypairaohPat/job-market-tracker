@@ -712,3 +712,22 @@ def test_a_gap_in_percentage_points_is_checked(text, stale):
     assert pub.stale_numbers(narrative, rendered) == [
         f"narrative.md line 1: {s} is not in this run" for s in stale
     ]
+
+
+# --------------------------------------------------------------------- #
+# N58: a hyphen doesn't make an employer another employer
+
+
+@pytest.mark.parametrize(
+    "name, written",
+    [
+        ("Acme-Zeta Company", "Acme Zeta"),
+        ("Acme Zeta", "Acme-Zeta"),
+        ("A-Zeta", "A\u2011Zeta"),
+        ("A-Zeta", "A\u2010Zeta"),
+    ],
+)
+def test_report3_knows_an_employer_with_or_without_its_hyphen(name, written):
+    text = f"{written} has a record of LCA filings."
+    assert employers.employers_beside_sponsorship(text, [name]) == [name]
+    assert employers.employers_beside_sponsorship("Zeta has filed LCAs.", [name]) == []
