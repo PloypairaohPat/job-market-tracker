@@ -2,6 +2,39 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2027-01-01: sixty-first Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** e9aa0ba. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 83 commits were not in main at the start, so Tier 1 only.
+- **Finished: N55, a picture in a narrative's Headline took the place of the report's chart in the README.**
+  One given by web address left a broken image there. A narrative that repeats the report's own chart
+  still shows that chart.
+- **Acceptance criteria, re-checked on e9aa0ba:**
+
+| # | Result |
+|---|---|
+| 1, 4, 5 | Pass: their tests are in the full suite. The timings were not measured again |
+| 2 | Pass: the tests, and `--publish` refused on the demo database; no narrative or published report is tracked |
+| 3 | Pass: no `YOUR_USERNAME`; spaCy and Prefect only on lines that say planned, deferred or not used; `docs/overnight-` only in this folder's logs, which quote the check; the README's figures are in `docs/phase_3_findings.md`; the image builds, passes `scripts/verify_image.sh` and has no Jupyter |
+| 6 | Pass: the example profile runs on the demo database, and a tracked directory is refused |
+| 7 | Pass: all 22 views main has return the same columns, types and rows from main's SQL and from this branch's, on one demo database. G2 stays parked |
+| 8 | Pass: one head, no new migration, 26 views applied twice |
+| 9 | Pass: no data, log, `.env`, `uv.lock`, aliases, narrative or published report in the diff |
+
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning and skills passes, `src/cleaning/remote.py`, the three snapshot views, the
+  README, `docs/time-series-readiness.md`.
+- **Commits:** the N55 commit, which carries this entry.
+- **pytest:** 1203 passed, 1 skipped before; 1206 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 84. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2026-12-31: sixtieth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

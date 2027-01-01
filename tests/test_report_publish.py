@@ -556,6 +556,21 @@ def test_readme_block_with_two_lists_newest_first_and_embeds_its_chart(tmp_path)
     assert "a-report/lead.png" not in text
 
 
+@pytest.mark.parametrize(
+    "image",
+    ["mine.png", "https://example.com/mine.png", "measured-fields.png"],
+    ids=["a file", "a web address", "the report's own chart"],
+)
+def test_the_readme_shows_the_reports_chart_not_a_narrative_image(tmp_path, image):
+    """The Headline section comes before every chart, so an image there is first."""
+    docs, path = tmp_path / "docs" / "reports", readme(tmp_path)
+    sections = dict(GOOD, Headline=f"Invented.\n\n![Mine]({image})")
+    write_narrative(docs, disclosure.SLUG, sections)
+    pub.publish(disclosure.SLUG, disc_reader(), docs, path)
+    shown = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", block(path))
+    assert shown == [f"docs/reports/{disclosure.SLUG}/measured-fields.png"]
+
+
 def test_readme_without_markers_is_refused(tmp_path):
     path = tmp_path / "README.md"
     path.write_text("# no block\n")

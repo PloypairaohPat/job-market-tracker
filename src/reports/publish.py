@@ -27,6 +27,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -411,10 +412,15 @@ def _old_charts(out: Path, narrative: Narrative) -> set[str]:
         return set()
     text = previous.read_text(encoding="utf-8")
     shown = {m.group(2) for m in _IMAGE.finditer(text)}
-    listed = _OWN_IMAGES_LIST.search(text)
-    shown -= set(listed.group(1).split()) if listed else set()
+    shown -= set(_own_images(text))
     own = "\n".join(narrative.raw_lines)
     return {name for name in shown if Path(name).name == name and name not in own}
+
+
+def _own_images(text: str) -> list[str]:
+    """The narrative's images in a published report, as its comment lists them."""
+    listed = _OWN_IMAGES_LIST.search(text)
+    return listed.group(1).split() if listed else []
 
 
 # --------------------------------------------------------------------- #
@@ -435,6 +441,15 @@ _GENERATED = re.compile(r"^\| Generated at \| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{
 _IMAGE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+\.png)\)$", re.MULTILINE)
 
 
+def _lead_chart(text: str) -> re.Match[str] | None:
+    """The first chart the report drew. An image in the narrative's Headline comes
+    before it and isn't one, unless the narrative repeats a chart of the report."""
+    images = list(_IMAGE.finditer(text))
+    own = Counter(_own_images(text))
+    shown = Counter(m.group(2) for m in images)
+    return next((m for m in images if shown[m.group(2)] > own[m.group(2)]), None)
+
+
 def published_reports(docs_dir: Path = DOCS_REPORTS) -> list[Published]:
     """Every docs/reports/<slug>/report.md, newest first."""
     found = []
@@ -444,7 +459,7 @@ def published_reports(docs_dir: Path = DOCS_REPORTS) -> list[Published]:
         stamp = _GENERATED.search(text)
         if not title or not stamp:
             continue
-        image = _IMAGE.search(text)
+        image = _lead_chart(text)
         found.append(
             Published(
                 slug=path.parent.name,
