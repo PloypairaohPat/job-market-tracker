@@ -183,6 +183,16 @@ def test_salary_minimum_applies_to_disclosed_salaries_only():
     assert sl.annual_salary(row(salary_min=5000, salary_period="month")) == 60000
 
 
+def test_salary_minimum_allows_for_pay_stored_in_whole_dollars():
+    # $24.40 an hour is $50,752 a year, but is stored as 24, which is $49,920
+    hourly = {"salary_period": "hour", "salary_is_predicted": False, "salary_quality": "ok"}
+    p = Profile(min_salary=50000)
+    assert sl.keep(row(salary_min=20, salary_max=24, **hourly), p)
+    assert not sl.keep(row(salary_min=20, salary_max=23, **hourly), p)  # $23.50 at most
+    yearly = {**hourly, "salary_period": "year"}
+    assert not sl.keep(row(salary_min=40000, salary_max=49999, **yearly), p)
+
+
 def test_salary_basis_is_shown():
     assert sl.salary_text(
         row(salary_min=60000, salary_max=70000, salary_period="year", salary_is_predicted=True)
@@ -195,6 +205,9 @@ def test_salary_basis_is_shown():
             salary_min=9, salary_max=8, salary_is_predicted=False, salary_quality="suspect_inverted"
         )
     ) == ("$9–$8", "employer-disclosed; flagged suspect_inverted")
+    assert sl.salary_text(
+        row(salary_min=20, salary_max=24, salary_period="hour", salary_is_predicted=False)
+    ) == ("$20–$24 an hour", "employer-disclosed")
     assert sl.salary_text(row()) == ("", "not given")
 
 

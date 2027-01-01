@@ -2,6 +2,35 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2027-01-01: sixty-third Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** ca7321d. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 85 commits were not in main at the start, so Tier 1 only.
+- **Finished: N57, the shortlist's `min_salary` could drop an hourly job that met it.** Pay is stored in
+  whole dollars, and the comparison took the rounded figure as exact. Postings paid by the year are
+  unaffected. Hourly pay also reads "an hour" now, not "a hour".
+- **Parked: Q17,** whether the salary columns should keep cents, which needs a migration.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. Acceptance
+  criterion 3's text checks and criterion 9's checks pass.
+- **Reviewed, nothing else found (read only):** the publish path, the Report 3 naming check, the
+  shortlist, the cleaning and skills passes, the remote and metro rules, doctor check 11, the sort-order
+  option, `src/utils/db.py`, the three snapshot views.
+- **Not re-checked this run:** the image build on this machine (CI builds and verifies it), and each
+  acceptance criterion one by one.
+- **Running the tests in parallel:** compare the number of test files run with the number that exist. A
+  faulty lock on the shared queue skipped three files here and still looked green; the run was repeated.
+- **Commits:** the N57 commit, which carries this entry.
+- **pytest:** 1208 passed, 1 skipped before; 1209 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 86. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2027-01-01: sixty-second Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

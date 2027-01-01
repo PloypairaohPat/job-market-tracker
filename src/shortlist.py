@@ -60,6 +60,9 @@ SKILL_CONFIDENCE = 0.8
 SENIORITY_LEVELS = ("junior", "mid", "senior", "lead")
 VISA_BUCKETS = ("strong", "possible", "unknown", "closed")
 ANNUAL_FACTOR = {"year": 1, "month": 12, "week": 52, "day": 260, "hour": 2080}
+# Pay is stored in whole dollars (jobs.salary_min/max are integers), so "24" an
+# hour can be $24.49, about $1,000 a year more. The minimum gives it that much.
+SALARY_ROUNDING = 0.5
 NO_SIGNAL = "no title signal"
 TRUNCATION_CAVEAT = (
     "Commercial (Adzuna) descriptions are truncated by the API, so a skill "
@@ -217,13 +220,13 @@ def fetch_postings(conn, since: datetime) -> list[dict[str, Any]]:
 # filtering (pure: tests feed invented dicts)
 
 
-def annual_salary(row: dict[str, Any]) -> float | None:
-    """Top of the range, annualized; None when there's nothing to compare."""
+def annual_salary(row: dict[str, Any], margin: float = 0) -> float | None:
+    """Top of the range plus `margin`, annualized; None when there's nothing to compare."""
     top = row.get("salary_max") if row.get("salary_max") is not None else row.get("salary_min")
     factor = ANNUAL_FACTOR.get(row.get("salary_period") or "")
     if top is None or factor is None:
         return None
-    return float(top) * factor
+    return (float(top) + margin) * factor
 
 
 def keep(row: dict[str, Any], p: Profile) -> bool:
@@ -254,7 +257,7 @@ def keep(row: dict[str, Any], p: Profile) -> bool:
     if p.min_salary is not None and row.get("salary_quality") == "ok":
         predicted = bool(row.get("salary_is_predicted"))
         if not predicted or p.min_salary_uses_predicted:
-            annual = annual_salary(row)
+            annual = annual_salary(row, SALARY_ROUNDING)
             if annual is not None and annual < p.min_salary:
                 return False
     if p.visa_buckets and row.get("visa_bucket") not in p.visa_buckets:
@@ -303,7 +306,8 @@ def salary_text(row: dict[str, Any]) -> tuple[str, str]:
     if len(shown) == 2 and lo == hi:
         shown = [lo]
     money = "–".join(f"{prefix}{float(v):,.0f}" for v in shown)
-    per = f" a {row['salary_period']}" if row.get("salary_period") else ""
+    period = row.get("salary_period")
+    per = f" {'an' if period == 'hour' else 'a'} {period}" if period else ""
     if row.get("salary_is_predicted"):
         basis = "Adzuna's estimate"
     else:
