@@ -537,3 +537,35 @@ def test_partially_remote_is_not_remote(title, description):
 )
 def test_partial_elsewhere_keeps_a_remote_job_remote(title, description):
     assert detect_remote(title, None, description) is True
+
+
+# N64: a place that is far away is not a work arrangement
+
+
+@pytest.mark.parametrize(
+    "title, description",
+    [
+        ("Analyst", "Travel to remote work sites is required."),
+        ("Analyst", "Must be able to work at remote work locations in Alaska."),
+        ("Analyst", "Remote work camps may lack plumbing."),
+        ("Analyst", "Remote first aid certification required."),
+        ("Analyst", "Trained as a remote first responder."),
+        ("Remote Patient Monitoring Data Analyst", None),
+    ],
+)
+def test_a_remote_place_or_field_is_not_remote_work(title, description):
+    assert detect_remote(title, None, description) is False
+
+
+@pytest.mark.parametrize(
+    "title, description",
+    [
+        ("Analyst", "Remote work locations: anywhere in the US."),
+        ("Analyst", "You may work from remote work locations."),
+        ("Analyst", "Remote first, async team."),
+        ("Analyst", "Fully remote. Yearly travel to remote work sites."),
+        ("Remote Patient Monitoring Data Analyst (Remote)", None),
+    ],
+)
+def test_a_remote_job_that_mentions_a_remote_place_stays_remote(title, description):
+    assert detect_remote(title, None, description) is True

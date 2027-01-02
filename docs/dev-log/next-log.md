@@ -2,6 +2,36 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2027-01-02: sixty-seventh Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 432de6a. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 89 commits were not in main at the start, so Tier 1 only.
+- **Finished: N63, a Report 3 narrative could name an employer as "cap-exempt",** or as hiring
+  "international students", or beside E-Verify.
+- **Finished: N64, "travel to remote work sites" was flagged remote,** and so were "remote first aid" and a
+  "Remote Patient Monitoring" title. Main has the same gap. No posting in the USAJobs fixture changes.
+- **Seen, not changed:** a `lookback_days` of 900000 in the shortlist profile gives a traceback
+  (`OverflowError`) instead of a message. Titles such as "Remote Desktop Support Analyst" and "Remote Site
+  Analyst" still count as remote, because they can also be remote jobs.
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be) and doctor. Acceptance
+  criterion 3's text checks and criterion 9's checks pass.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, the metro rule, doctor check 11, the sort-order option, `src/utils/db.py`, the four new views,
+  `docs/reports.md`, `docs/shortlist.md`, `docs/time-series-readiness.md`.
+- **Not re-checked this run:** the image build on this machine (CI builds and verifies it), and each
+  acceptance criterion one by one.
+- **Commits:** the N63 commit, which carries this entry.
+- **pytest:** 1249 passed, 1 skipped before; 1266 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 90. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2027-01-02: sixty-sixth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

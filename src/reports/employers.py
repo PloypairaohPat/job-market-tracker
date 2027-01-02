@@ -865,7 +865,8 @@ _SPONSORSHIP_WORDS = re.compile(
     r"|fil(?:e[ds]?|ers?|ings?)|certified|outlook|petition\w*|(?:non-?)?immigra\w+"
     r"|green[-\s]+cards?|work[-\s]+(?:authori[sz]ation|permits?)"
     r"|labor[-\s]+(?:condition[-\s]+applications?|certifications?)"
-    r"|foreign[-\s]+(?:nationals?|workers?))\b",
+    r"|foreign[-\s]+(?:nationals?|workers?)|cap[-\s]+exempt\w*|e-?verify"
+    r"|international[-\s]+(?:students?|graduates?|candidates?|applicants?|workers?|hires?|talent))\b",
     re.IGNORECASE,
 )
 _HEADING = re.compile(r"^#{1,6}\s")

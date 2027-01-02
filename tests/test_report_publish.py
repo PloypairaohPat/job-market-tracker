@@ -471,6 +471,12 @@ def test_report3_reads_lists_and_subheadings_with_what_introduces_them(body, ref
         ("Zeta Analytics hires foreign nationals.", True),
         ("Zeta Analytics has used PERM.", True),
         ("Zeta Analytics accepts CPT.", True),
+        ("Zeta Analytics is probably cap-exempt.", True),
+        ("Zeta Analytics benefits from a cap exemption.", True),
+        ("Zeta Analytics hires international students.", True),
+        ("Zeta Analytics welcomes international candidates.", True),
+        ("Zeta Analytics uses E-Verify.", True),
+        ("Zeta Analytics is an international company.", False),
         ("Zeta Analytics is a perm employer, not a contract one.", False),  # permanent
         ("Zeta Analytics permits remote work.", False),
         ("Zeta Analytics has good labor conditions.", False),

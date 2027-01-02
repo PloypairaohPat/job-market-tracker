@@ -4,8 +4,8 @@ Signals, in precedence order (documented policy — see tests):
 1. STRONG: the word "remote" in the title or location display name.
    Employers put it there deliberately; it wins over hybrid language in
    the description ("Remote" title + "hybrid options available" = remote).
-   Two exceptions: "remote sensing" is a field of work, not a work
-   arrangement, so it is no signal; and a title that only denies it ("Not
+   Two exceptions: "remote sensing" and "remote patient monitoring" are
+   fields of work, not a work arrangement, so they are no signal; and a title that only denies it ("Not
    Remote", "Non-Remote") or halves it ("Partially Remote") settles the
    answer as not remote.
 2. Description POSITIVE patterns ("fully remote", "work from home", ...)
@@ -20,7 +20,8 @@ Signals, in precedence order (documented policy — see tests):
    infrastructure" are technology, not a work arrangement, so they are
    not a HYBRID signal, unless a job title follows ("a hybrid Cloud
    Engineer role"). Nor is a hybrid the posting rules out ("fully remote,
-   not a hybrid role").
+   not a hybrid role"). "Travel to remote work sites" and "remote first aid"
+   are about far-off places, so they are not a positive signal either.
 
 Policy: **hybrid is not remote.** This metric tracks fully-remote
 eligibility; hybrid gets its own treatment if/when a hybrid flag is
@@ -45,7 +46,18 @@ from __future__ import annotations
 import re
 
 _STRONG = re.compile(r"\bremote\b", re.IGNORECASE)
-_FIELD_OF_WORK = re.compile(r"\bremote[-\s]+sens(?:ing|ors?)\b", re.IGNORECASE)
+_FIELD_OF_WORK = re.compile(
+    r"\bremote[-\s]+(?:sens(?:ing|ors?)|patient[-\s]+monitoring)\b", re.IGNORECASE
+)
+# A place far from anywhere, or training for one: "travel to remote work sites",
+# "remote first aid". "From remote work sites" and "Remote work locations: anywhere"
+# are offers, so the plural "locations" needs "to", "at" or "in" before it.
+_FAR_AWAY = re.compile(
+    r"(?<!\bfrom\s)\bremote\s+work\s+(?:sites?|camps?)\b(?!\s*:)"
+    r"|\b(?:to|at|in)\s+remote\s+work\s+locations\b"
+    r"|\bremote[-\s]+first[-\s]+(?:aid|responders?)\b",
+    re.IGNORECASE,
+)
 _NON_REMOTE = r"\bnon[-\s]?remote(?:[-\s](?:first|friendly|based|positions?|roles?|work))?\b"
 # "Partially remote" is hybrid by another name
 _PARTLY = r"(?:partial(?:ly)?|partly|semi)[-\s]+"
@@ -215,7 +227,7 @@ def detect_remote(
     if denied:
         return False
     desc = description or ""
-    offered = _DENIED.sub(_drop_denial, desc)
+    offered = _FAR_AWAY.sub(" ", _DENIED.sub(_drop_denial, desc))
     if not _POSITIVE.search(offered) or _PART_TIME_AT_HOME.search(desc):
         return False
     if _PART_TIME_AT_OFFICE.search(_NO_OFFICE_DAYS.sub(" ", desc)):
