@@ -6,7 +6,8 @@ Signals, in precedence order (documented policy — see tests):
    the description ("Remote" title + "hybrid options available" = remote).
    Two exceptions: "remote sensing" is a field of work, not a work
    arrangement, so it is no signal; and a title that only denies it ("Not
-   Remote", "Non-Remote") settles the answer as not remote.
+   Remote", "Non-Remote") or halves it ("Partially Remote") settles the
+   answer as not remote.
 2. Description POSITIVE patterns ("fully remote", "work from home", ...)
    count only if no NEGATION/HYBRID pattern also appears — boilerplate
    like "this is not a remote position" and hybrid arrangements must not
@@ -30,8 +31,8 @@ telecommuting"): occasional telework is not fully remote, so those
 phrases count as NEGATION. Part of the week at home is hybrid whatever the
 posting calls it, so "work from home 2 days a week", "work from home on
 Fridays", "telecommuting up to two days per pay period", "work from home 40% of
-the time" and "occasional work from home" count as NEGATION too. So does the
-other half of that sentence, "remote role, 2 days a week in the office". It has
+the time", "partially remote" and "occasional work from home" count as NEGATION
+too. So does the other half of that sentence, "remote role, 2 days a week in the office". It has
 to say per week: a few office days a month or a quarter leave the job remote.
 
 `description` here is the fullest text available: `apply_remote` passes
@@ -46,8 +47,11 @@ import re
 _STRONG = re.compile(r"\bremote\b", re.IGNORECASE)
 _FIELD_OF_WORK = re.compile(r"\bremote[-\s]+sens(?:ing|ors?)\b", re.IGNORECASE)
 _NON_REMOTE = r"\bnon[-\s]?remote(?:[-\s](?:first|friendly|based|positions?|roles?|work))?\b"
+# "Partially remote" is hybrid by another name
+_PARTLY = r"(?:partial(?:ly)?|partly|semi)[-\s]+"
 _STRONG_DENIED = re.compile(
-    rf"\b(?:not|no)\s+(?:(?:an?|fully|100%)\s+)*remote\b|{_NON_REMOTE}", re.IGNORECASE
+    rf"\b(?:not|no)\s+(?:(?:an?|fully|100%)\s+)*remote\b|{_NON_REMOTE}|\b{_PARTLY}remote\b",
+    re.IGNORECASE,
 )
 _POSITIVE = re.compile(
     r"\b(fully[- ]remote|100%\s*remote|remote[- ](?:first|friendly|based|position|role|work|opportunity)"
@@ -56,6 +60,7 @@ _POSITIVE = re.compile(
 )
 _NEGATION = re.compile(
     r"\b(not?\s+(?:a\s+)?remote|no\s+remote\s+work|on[- ]?site\s+(?:only|required)"
+    rf"|{_PARTLY}(?:remote|telecommut\w+|work[-\s]from[-\s]home|wfh)"
     r"|hybrid|in[- ]office\s+required|must\s+be\s+on[- ]?site"
     r"|(?:situational|ad[- ]?hoc|episodic|occasional)\s+tele(?:work|commut)\w*"
     r"|telework\w*\s*:\s*(?:ad[- ]?hoc|situational))\b",
@@ -71,10 +76,12 @@ _HYBRID_TECH = re.compile(
     re.IGNORECASE,
 )
 
-# "Fully remote, not a hybrid role" rules hybrid out, so it isn't a HYBRID signal.
+# "Fully remote, not a hybrid role" rules hybrid out, so it isn't a HYBRID signal;
+# "not partially remote" is the same.
 # "Not just hybrid" doesn't.
 _NOT_HYBRID = re.compile(
-    r"(?:\b(?:not|no|non)|n['\u2019]t)[-\s]+(?:(?:an?|any)\s+)?hybrid\b", re.IGNORECASE
+    rf"(?:\b(?:not|no|non)|n['\u2019]t)[-\s]+(?:(?:an?|any)\s+)?(?:hybrid|{_PARTLY}remote)\b",
+    re.IGNORECASE,
 )
 
 # "Work from home 2 days a week", "two days WFH", "telecommuting may be available

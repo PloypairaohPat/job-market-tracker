@@ -731,3 +731,18 @@ def test_report3_knows_an_employer_with_or_without_its_hyphen(name, written):
     text = f"{written} has a record of LCA filings."
     assert employers.employers_beside_sponsorship(text, [name]) == [name]
     assert employers.employers_beside_sponsorship("Zeta has filed LCAs.", [name]) == []
+
+
+# --------------------------------------------------------------------- #
+# N59: "Acme" is the employer the tables print as "Acme & Co."
+
+
+@pytest.mark.parametrize(
+    "name", ["Acme & Co.", "Acme & Company, Inc.", "Acme and Company", "Acme Holdings & Co."]
+)
+def test_report3_knows_an_employer_without_its_and_co(name):
+    text = "Acme has a record of LCA filings."
+    assert employers.employers_beside_sponsorship(text, [name]) == [name]
+    assert employers.employers_beside_sponsorship("Acme has the most postings.", [name]) == []
+    # the "and" is dropped only at the end: half of a two-part name is not the name
+    assert employers.employers_beside_sponsorship(text, ["Acme & Zeta LLP"]) == []

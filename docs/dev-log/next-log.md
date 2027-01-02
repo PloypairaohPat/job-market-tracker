@@ -2,6 +2,37 @@
 
 One entry per run, newest first. The backlog is `docs/dev-log/next-backlog.md`.
 
+## 2027-01-02: sixty-fifth Phase 2 run
+
+- **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so
+  there was nothing to merge and N3 stays parked. This branch still merges cleanly with
+  `claude/battery-fix`.
+- **Starting head:** 34cabcb. The pre-commit script was green on it, and so was CI.
+- **Review-load brake:** 87 commits were not in main at the start, so Tier 1 only.
+- **Finished: N59, a Report 3 narrative could name an employer beside sponsorship by leaving off "& Co."**
+  "Acme" passed when the tables print "Acme & Co." or "Acme and Company".
+- **Finished: N60, "partially remote" was flagged remote,** in a title and in a description. Main has the
+  same gap. No posting in the USAJobs or Adzuna fixtures changes.
+- **Seen, not changed:** a title that says "Hybrid Remote" still counts as remote, because a title's
+  "remote" wins over "hybrid" (the policy on main). In the naming check, an accent left off an employer's
+  name isn't caught. The stale-number warning still misreads "$1.2 million".
+- **Run on the demo database:** the seed, all four reports, the shortlist with the example profile (and
+  its refusal of a tracked directory), `--publish` (refused, as it should be), doctor, and the seven
+  checks in `docs/time-series-readiness.md`. Acceptance criterion 3's text checks and criterion 9's
+  checks pass.
+- **Reviewed, nothing else found (read only):** the publish path, the shortlist, the cleaning and skills
+  passes, doctor check 11, the sort-order option, `src/utils/db.py`, the four new views, the README,
+  `docs/shortlist.md`, `docs/time-series-readiness.md`.
+- **Not re-checked this run:** the image build on this machine (Docker wasn't running; CI builds and
+  verifies it), and each acceptance criterion one by one.
+- **Commits:** the N59 commit, which carries this entry.
+- **pytest:** 1213 passed, 1 skipped before; 1226 passed, 1 skipped after.
+
+### Next run
+
+Commits not in main after this run: 88. The brake holds until the owner merges. N7, N8, N9, N13, N17 and
+N41 stay open. If a Tier 1 review finds nothing, commit nothing: a log-only commit adds to the review load.
+
 ## 2027-01-01: sixty-fourth Phase 2 run
 
 - **Branch:** `claude/portfolio-next`; main is still at 2f80d85 and 63ea064 is still not in main, so

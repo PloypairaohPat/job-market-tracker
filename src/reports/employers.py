@@ -906,20 +906,28 @@ def _plain(text: str) -> str:
     return _NAME_NOISE.sub(" ", _AMPERSAND.sub(" and ", text))
 
 
+_TRAILING_AND = re.compile(r"\s+(?:&|and)$", re.IGNORECASE)
+
+
+def _short_name(name: str) -> str:
+    """`name` without its legal suffix, and without the "&" that "& Co." leaves."""
+    return _plain(rule_key(_TRAILING_AND.sub("", rule_key(name)))).strip()
+
+
 def employers_beside_sponsorship(paragraph: str, names: list[str]) -> list[str]:
     """The `names` a paragraph about sponsorship contains; [] for any other paragraph.
 
     A name counts as the tables print it ("Acme, Inc.", any case) and without
-    its legal suffix or leading "The" ("Acme"), with "&" and "and" alike and
-    with or without its hyphens. The short form must start with a capital or a
-    digit, so "a target" isn't Target Corporation.
+    its legal suffix, "& Co." or leading "The" ("Acme"), with "&" and "and"
+    alike and with or without its hyphens. The short form must start with a
+    capital or a digit, so "a target" isn't Target Corporation.
     """
     if not _SPONSORSHIP_WORDS.search(paragraph):
         return []
     text = _plain(paragraph)
     named = []
     for name in names:
-        full, short = _plain(name).strip(), _plain(rule_key(name)).strip()
+        full, short = _plain(name).strip(), _short_name(name)
         in_full = full and re.search(rf"(?<!\w){re.escape(full)}(?!\w)", text, re.I)
         in_short = short and any(
             not m[0][0].islower()

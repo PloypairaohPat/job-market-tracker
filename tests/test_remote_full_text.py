@@ -507,3 +507,33 @@ def test_other_shares_of_the_time_at_home_are_hybrid(text):
 )
 def test_travel_and_the_whole_time_at_home_leave_it_remote(text):
     assert detect_remote("Analyst", None, text) is True
+
+
+# N60: part of the time at home is hybrid, when the posting says so in one word
+
+
+@pytest.mark.parametrize(
+    "title, description",
+    [
+        ("Analyst", "This is a partially remote position."),
+        ("Analyst", "Partial work from home available."),
+        ("Analyst", "A partly-remote role in our Boston office."),
+        ("Analyst", "Semi-remote role."),
+        ("Data Analyst (Partially Remote)", None),
+        ("Data Analyst - Partial Remote", "Work from home some of the week."),
+    ],
+)
+def test_partially_remote_is_not_remote(title, description):
+    assert detect_remote(title, None, description) is False
+
+
+@pytest.mark.parametrize(
+    "title, description",
+    [
+        ("Analyst", "Fully remote, not partially remote."),
+        ("Analyst", "Fully remote. Partial reimbursement of remote work equipment."),
+        ("Remote Data Analyst", "Partially remote teams welcome."),
+    ],
+)
+def test_partial_elsewhere_keeps_a_remote_job_remote(title, description):
+    assert detect_remote(title, None, description) is True
