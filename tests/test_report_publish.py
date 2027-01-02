@@ -456,6 +456,46 @@ def test_report3_reads_lists_and_subheadings_with_what_introduces_them(body, ref
     assert bool(found) is refused
 
 
+@pytest.mark.parametrize(
+    ("paragraph", "refused"),
+    [
+        ("Zeta Analytics has many H1-B workers.", True),
+        ("Zeta Analytics has many H-1-B workers.", True),
+        ("Zeta Analytics has many H 1B workers.", True),
+        ("Zeta Analytics has H-1B1 workers.", True),
+        ("Zeta Analytics sent in 40 labor condition applications.", True),
+        ("Zeta Analytics supports green-card cases.", True),
+        ("Zeta Analytics helps with work permits.", True),
+        ("Zeta Analytics helps with work-authorization forms.", True),
+        ("Zeta Analytics hires nonimmigrant workers.", True),
+        ("Zeta Analytics hires foreign nationals.", True),
+        ("Zeta Analytics has used PERM.", True),
+        ("Zeta Analytics accepts CPT.", True),
+        ("Zeta Analytics is a perm employer, not a contract one.", False),  # permanent
+        ("Zeta Analytics permits remote work.", False),
+        ("Zeta Analytics has good labor conditions.", False),
+    ],
+)
+def test_report3_knows_the_other_spellings_of_sponsorship(paragraph, refused):
+    found = employers.employers_beside_sponsorship(paragraph, ["Zeta Analytics, Inc."])
+    assert bool(found) is refused
+
+
+@pytest.mark.parametrize(
+    ("printed", "written"),
+    [
+        ("Z\u00e9ta, Inc.", "Zeta"),
+        ("Zeta, Inc.", "Z\u00e9ta"),
+        ("Z\u00e9ta, Inc.", "Ze\u0301ta"),  # the same letter, stored as two characters
+        ("\u00c9toile Data", "Etoile Data"),
+        ("Zeta", "Zeta\u2122"),
+    ],
+)
+def test_report3_knows_an_employer_with_or_without_its_accents(printed, written):
+    text = f"{written} has filed LCAs."
+    assert employers.employers_beside_sponsorship(text, [printed]) == [printed]
+
+
 def test_report3_refuses_a_list_of_employers_under_a_sponsorship_sentence(tmp_path):
     body = "Employers with a record of LCA filings:\n\n- FAKE Alpha\n- FAKE Agency A"
     write_narrative(tmp_path, employers.SLUG, dict(EMP_GOOD, **{"What it means": body}))
@@ -484,7 +524,14 @@ def test_an_html_comment_that_never_closes_is_refused(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "claim", ["Most employers don't sponsor.", "Most employers don\u2019t sponsor."]
+    "claim",
+    [
+        "Most employers don't sponsor.",
+        "Most employers don\u2019t sponsor.",
+        "Most H-1B hires are here.",
+        "Most H1B hires are here.",
+        "Most H1-B approvals are here.",
+    ],
 )
 def test_report3_narrative_still_meets_the_sponsorship_wording_rule(tmp_path, claim):
     write_narrative(tmp_path, employers.SLUG, dict(EMP_GOOD, **{"What it means": claim}))

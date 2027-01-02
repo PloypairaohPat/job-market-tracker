@@ -31,6 +31,7 @@ Guardrails (src/reports/guardrails.py, src/reports/lca_guardrails.py):
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -43,6 +44,7 @@ from src.reports.guardrails import Count, GuardrailError, Rate, Stat
 from src.reports.lca_guardrails import (
     BUCKET_LABELS,
     BUCKETS,
+    H1B,
     LCA_CAVEATS,
     README_POINTER,
     UNMATCHED_LABEL,
@@ -857,9 +859,13 @@ def _methods(doc: Doc, data: EmployersReport) -> None:
 # publishing (src/reports/publish.py)
 
 _DASH = "[-\u2010\u2011\u2013]?"
+# PERM and CPT (like OPT) in capitals only: "a perm role" is a permanent one
 _SPONSORSHIP_WORDS = re.compile(
-    rf"\b(sponsor\w*|LCAs?|H{_DASH}1Bs?|F{_DASH}1|(?-i:OPT)|visas?|fil(?:e[ds]?|ers?|ings?)"
-    r"|certified|outlook|petition\w*|immigra\w+|green\s+cards?|work\s+authori[sz]ation)\b",
+    rf"\b(sponsor\w*|LCAs?|{H1B}(?:1|s)?|F{_DASH}1|(?-i:OPT|CPT|PERM)|visas?"
+    r"|fil(?:e[ds]?|ers?|ings?)|certified|outlook|petition\w*|(?:non-?)?immigra\w+"
+    r"|green[-\s]+cards?|work[-\s]+(?:authori[sz]ation|permits?)"
+    r"|labor[-\s]+(?:condition[-\s]+applications?|certifications?)"
+    r"|foreign[-\s]+(?:nationals?|workers?))\b",
     re.IGNORECASE,
 )
 _HEADING = re.compile(r"^#{1,6}\s")
@@ -902,7 +908,8 @@ _AMPERSAND = re.compile(r"\s*&(?:amp;)?\s*", re.IGNORECASE)
 
 
 def _plain(text: str) -> str:
-    """`text` without name noise, and with "&" (or "&amp;") written "and"."""
+    """`text` without name noise or accents, and with "&" (or "&amp;") written "and"."""
+    text = "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
     return _NAME_NOISE.sub(" ", _AMPERSAND.sub(" and ", text))
 
 
@@ -919,7 +926,7 @@ def employers_beside_sponsorship(paragraph: str, names: list[str]) -> list[str]:
 
     A name counts as the tables print it ("Acme, Inc.", any case) and without
     its legal suffix, "& Co." or leading "The" ("Acme"), with "&" and "and"
-    alike and with or without its hyphens. The short form must start with a
+    alike and with or without its hyphens or accents. The short form must start with a
     capital or a digit, so "a target" isn't Target Corporation.
     """
     if not _SPONSORSHIP_WORDS.search(paragraph):

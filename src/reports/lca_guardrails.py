@@ -88,12 +88,14 @@ _FILING_WORD = re.compile(r"\b(LCAs?|filings?)\b", re.IGNORECASE)
 _HIRE_OR_APPROVAL = re.compile(
     r"\b(hires?|hired|hiring|approv\w*|granted|issued|visas)\b", re.IGNORECASE
 )
+# "H-1B" as people also write it: "H1B", "H1-B", "H-1-B", "H 1B"
+H1B = "H[-\\s\u2010\u2011\u2013]?1[-\\s\u2010\u2011\u2013]?B"
 _NEGATIVE_CLAIMS = re.compile(
     r"\b(?:does\s+not|doesn['\u2019]t|do\s+not|don['\u2019]t|never|won['\u2019]t|will\s+never)"
     r"\s+(?:sponsor|file)\w*"
     r"|\bnon-?sponsor\w*"
     r"|\bno\s+sponsorship\s+history\b"
-    r"|\b(?:H-1B|LCA)s?\s+(?:hires|approvals)\b",
+    rf"|\b(?:{H1B}|LCA)s?\s+(?:hires|approvals)\b",
     re.IGNORECASE,
 )
 
